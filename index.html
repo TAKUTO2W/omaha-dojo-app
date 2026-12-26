@@ -66,6 +66,7 @@ nav a[aria-current]{background:var(--red);color:#fff}
 #coach h2{font-size:20px;margin-bottom:8px}#coach p{font-size:15px;margin-bottom:.6em}
 .bar{position:relative;height:26px;background:var(--soft);border-radius:6px;margin:4px 0 2px}.bar>i{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:6px}.bar>u{position:absolute;top:-5px;bottom:-5px;width:4px;background:var(--ink);margin-left:-2px}
 .cap{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.j .tip{font-size:18px}#syl{color:#fff;display:inline-flex;align-items:center;min-height:44px}
 .tip{background:var(--yel);color:#22090f;border-radius:10px;padding:10px 12px;font-weight:700}
 .j{border-top:1px solid var(--line);padding:12px 0 4px}.j h3{font-size:17px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-bottom:6px}.j:first-child{border:0;padding-top:0}
 .v{border-radius:8px;padding:3px 10px;font-size:16px;color:#fff;background:#08713a}.v.v1{background:var(--yel);color:#22090f}.v.v0{background:#b0122a}
@@ -278,7 +279,7 @@ function acts(){
   if(L.canRaise){const s=v=>{rto=v;$('rg').value=v;lab()};$('b0').onclick=()=>s(L.min);$('b1').onclick=()=>s(L.half);$('b2').onclick=()=>s(L.max);$('rg').oninput=e=>{rto=+e.target.value;lab()}}
 }
 const VN=['見直し','まずまず','良い'];
-const card=(d,over)=>'<div class="j"><h3><span class="v v'+d.v+'">'+VN[d.v]+'</span>'+ST[d.st]+'：'+d.a+'</h3>'+d.w.map(x=>'<p>'+x+'</p>').join('')+(d.better?'<p class="tip">別の手：'+d.better+'</p>':'')+(over?'<p><b>答え合わせ</b>　この時の相手'+d.n+'人の本当の手札で計算すると、勝率は<b>'+pct(d.real)+'</b>でした。</p>':'')+'</div>';
+const card=(d,over)=>'<div class="j"><h3><span class="v v'+d.v+'">'+VN[d.v]+'</span>'+ST[d.st]+'：'+d.a+'</h3>'+(d.better?'<p class="tip">おすすめ：<b>'+d.better+'</b></p>':'')+d.w.map(x=>'<p>'+x+'</p>').join('')+(over?'<p><b>答え合わせ</b>　この時の相手'+d.n+'人の本当の手札で計算すると、勝率は<b>'+pct(d.real)+'</b>でした。</p>':'')+'</div>';
 const LIM='<p class="note">判定はこのアプリの計算による目安です。相手の手札は見ずに、打った時点で分かることだけで決めています。</p>';
 function flow(){const g=S.g;return g.log.length?'<details><summary>この手の流れ</summary>'+ST.map((s,k)=>{const l=g.log.filter(x=>x.st===k);return l.length?'<p><b>'+s+'</b>　'+l.map(x=>X.pos(g,x.i)+' '+g.P[x.i].name+'「'+x.t+'」').join('、')+'</p>':''}).join('')+'</details>':''}
 function coach(bst){
