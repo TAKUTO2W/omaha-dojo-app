@@ -89,7 +89,7 @@ nav a[aria-current]{background:var(--red);color:#fff}
 #acts .big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #acts button,.set button{background:#fff;color:#22090f;border-color:#fff}#acts button:hover,.set button:hover{background:#ffd9dd}#acts button.main{background:var(--yel);border-color:var(--yel)}
 #acts .big button{min-height:66px;font-size:18px;line-height:1.25;padding:4px}#acts #pf{font-size:clamp(12px,3.6vw,15px);padding-left:4px;padding-right:4px;white-space:nowrap;background:#3a151c;color:#fff;border-color:#a2475a}#acts #pf[aria-pressed=true]{background:#fff;color:#22090f;border-color:var(--yel);box-shadow:0 0 0 2px var(--yel)}.wt{grid-column:2/4;margin:0;align-self:center;padding-left:6px}#acts small{display:block;font-size:13px;font-weight:500}
-#acts .row{margin-top:10px;justify-content:center}#acts .row button{flex:1 1 0;max-width:160px;padding:0 4px;white-space:nowrap}#acts #hb{background:#1d0509;color:var(--yel);border-color:var(--yel)}#acts #hb[aria-expanded=true]{background:var(--yel);color:#22090f}#acts input{flex:1 1 100%;height:44px;accent-color:var(--yel)}
+#acts .row{margin-top:10px;justify-content:center}#acts .row button{flex:1 1 0;max-width:160px;padding:0 4px;white-space:nowrap}#acts #hb{background:#1d0509;color:var(--yel);border-color:var(--yel)}#acts #hb[aria-expanded=true]{background:var(--yel);color:#22090f}#acts .row #ub{flex:0 0 104px;background:#1d0509;color:#fff;border-color:#a2475a}#acts input{flex:1 1 0;min-width:0;height:44px;accent-color:var(--yel)}
 .set{font-size:14px}.set label{display:flex;align-items:center;gap:6px;min-height:44px}.set input{width:20px;height:20px;accent-color:var(--yel)}.set select{font-size:16px;min-height:44px;background:#fff;color:#22090f;border:0;border-radius:10px;padding:0 8px}
 #coach{background:var(--bg);color:var(--ink);border-radius:18px;padding:18px;align-self:start}
 #coach h2{font-size:20px;margin-bottom:8px}#coach p{font-size:15px;margin-bottom:.6em}
@@ -278,7 +278,7 @@ function dealFx(ms){ // 真ん中から1枚ずつ配る
 let tm=0,hint=null,rto=0,shown=0,dealt=true,rev=null,tipOn=false,early=-1; // shown=見せ終わった場の枚数 rev=カードを開く演出の途中
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 function fresh(net=0){S.g=X.create(S.n,CPU.slice(0,S.n-1));S.g.P[0].net=net;start()}
-function start(){clearTimeout(tm);S.dec=[];S.wait=false;hint=rev=null;shown=0;dealt=false;early=-1;S.g.cut=true;X.start(S.g);loop()}
+function start(){clearTimeout(tm);S.dec=[];S.undo=[];S.undid=S.told=false;S.wait=false;hint=rev=null;shown=0;dealt=false;early=-1;S.g.cut=true;X.start(S.g);loop()}
 // 「最初から」: 全員のチップをそろえて1手目から。押し間違いで消えないよう、3秒以内に2回押した時だけ始める（成績は残す）
 let armed=0;function againUI(on){clearTimeout(armed);armed=on?setTimeout(againUI,3000):0;const b=$('newt');b.innerHTML=on?'もう一度<small>押す</small>':'最初から<small>やり直す</small>';b.classList.toggle('arm',!!on)}
 const netNow=()=>S.g.P[0].net-(S.g.over?0:S.g.P[0].total),alive=()=>S.g.P.filter(p=>p.stack).length;
@@ -298,7 +298,7 @@ function cheer(t,s,n){
   document.body.append(e);setTimeout(()=>e.remove(),1950);
 }
 function praise(){const k=S.run;snd('ding',.18,k);cheer(k>=10?'神がかり！':k>=5?'すばらしい！':k>=3?'絶好調！':['ナイス！','お見事！','その通り！'][R(3)],'おすすめと一致'+(k>1?'　'+k+'回連続':''),k>=5?44:k>=3?32:20)}
-function tick(){const g=S.g;if(g.pend){X.advance(g);if(g.over){S.hands++;A.record(g,S.dec);if(g.P[0].stack&&alive()<2)cheer('優勝！','全員のチップを集めました',60)}}else{g.lv=S.foe;const[a,b]=X.decide(g);X.act(g,a,b)}}
+function tick(){const g=S.g;if(g.pend){X.advance(g);if(g.over){if(!S.told){S.told=true;S.hands++;A.record(g,S.dec)}if(g.P[0].stack&&alive()<2)cheer('優勝！','全員のチップを集めました',60)}}else{g.lv=S.foe;const[a,b]=X.decide(g);X.act(g,a,b)}}
 function loop(){
   clearTimeout(tm);const g=S.g;hint=rev=null;tipOn=false;
   if(!dealt){dealt=true;if(!still.matches){const ms=S.fast?700:1350;rev={from:0,ms,t:Date.now(),deal:1};draw();save();dealFx(ms);tm=setTimeout(loop,ms);return}}
@@ -315,9 +315,11 @@ function loop(){
 const narrow=()=>innerWidth<1040,go2=(id)=>{if(narrow())$(id).scrollIntoView({block:'start'})};
 function go(t){
   if(!hint)return;clearTimeout(tm);if(t==='fold')early=-1;const g=S.g,j=K.judge(g,hint,t,rto);j.best=j.better||K.label(hint,g.cur)+(hint.rec==='raise'&&t!=='raise'?' '+(g.st?hint.L.half+'〜':'')+hint.L.max:'');j.same=!j.better&&hint.rec===t;j.real=K.real(g);j.more=K.lesson(g,hint);j.ty=t;j.n=X.live(g).length-1;
-  X.act(g,t,rto);cue();j.a=g.P[0].last;S.dec.push(j);S.all++;if(j.v===2)S.good++;S.run=j.same?(S.run||0)+1:0;
-  S.wait=S.step;loop();if(j.same)praise();
+  (S.undo=S.undo||[]).push({g:JSON.stringify(g),n:S.dec.length});X.act(g,t,rto);cue();j.a=g.P[0].last;S.dec.push(j);if(!S.undid){S.all++;if(j.v===2)S.good++;S.run=j.same?(S.run||0)+1:0}
+  S.wait=S.step;loop();if(j.same&&!S.undid)praise();
 }
+// 1つ戻す: 打つ直前の場面に戻る（続けて押すと、この手の最初の判断まで）。答えを見た後なので、打ち直しは良い判断の割合・お祝いに数えない
+function backOne(){const u=S.undo?.pop();if(!u)return;clearTimeout(tm);const o=S.g,net=o.P[0].net-(o.over?o.result.gain[0]:0);S.g=JSON.parse(u.g);S.g.P[0].net=net;S.dec.length=u.n;S.undid=true;S.wait=false;early=-1;shown=S.g.board.length;dealt=true;$('yay')?.remove();loop()}
 function next(){S.wait=false;loop()}
 function skip(){clearTimeout(tm);S.wait=false;while(!S.g.over)tick();endCue();loop()}
 const GAP={2:180,3:122,4:90,5:74,6:66,7:60,8:56},xy=(i,n)=>{const a=(i?90+GAP[n]+(n>2?(i-1)*(360-2*GAP[n])/(n-2):0):90)*Math.PI/180;return '--x:'+Math.cos(a).toFixed(3)+';--y:'+Math.sin(a).toFixed(3)};
@@ -362,14 +364,17 @@ const canEarly=()=>{const g=S.g,p=g.P[0];return !S.wait&&!g.over&&(!hint||early>
 function flipEarly(){if(!canEarly())return;early=early===S.g.st?-1:S.g.st;if(hint)clearTimeout(tm);acts()} // 番が来た直後（自動で降りる前）でも取り消せる
 $('acts').addEventListener('pointerdown',e=>{if(e.target.closest('#pf'))flipEarly()}); // 押している間に画面が描き直されても効くように、押した瞬間に受ける
 $('acts').addEventListener('click',e=>{if(e.detail===0&&e.target.closest('#pf'))flipEarly()});
-function acts(){
+function acts(){actsIn();if(!S.undo?.length||rev)return; // 「1つ戻す」は、この手で1回でも打っていれば、いつでも出す
+  const A=$('acts'),rg=$('rg'),h='<button id="ub">↩ 1つ戻す</button>';if(rg)rg.insertAdjacentHTML('beforebegin',h);else{let w=[...A.querySelectorAll('.row')].pop();if(!w){A.insertAdjacentHTML('beforeend','<div class="row"></div>');w=A.lastElementChild}w.insertAdjacentHTML('beforeend',h)}
+  $('ub').onclick=backOne}
+function actsIn(){
   const g=S.g,A=$('acts'),big='style="width:100%;min-height:58px;font-size:18px"';
   if(g.over&&!S.wait){const last=!g.P[0].stack||alive()<2;A.innerHTML='<button class="main" id="nx" '+big+'>'+(last?'新しいテーブルで始める':'次の手を配る')+'</button>';$('nx').onclick=deal;return}
   const sk=g.P[0].folded&&!g.over?'<button id="sk">結果までとばす</button>':'',bind=()=>{if(sk)$('sk').onclick=skip};
   if(S.wait){A.innerHTML='<button class="main" id="nx" '+big+'>解説を読んだら、続ける</button>'+(sk?'<div class="row">'+sk+'</div>':'');$('nx').onclick=next;bind();return}
   if(rev||g.toAct!==0||early>=0){const m=rev?(rev.deal?'カードを配っています。':ST[g.st]+'を開いています。'):g.pend==='end'?g.board.length?'1人を残して全員が降りました。残りの場も開いて、手札を見せ合います。':'1人を残して全員が降りました。':g.pend?(g.st===3?'ショーダウンです。':'次のカードを開きます。'):g.toAct===0?'あなたの番です。':g.P[g.toAct].name+'が考えています。';A.innerHTML=canEarly()?'<div class="big"><button id="pf" aria-pressed="'+(early>=0)+'">'+(early>=0?'予約中<small>押すと取り消し</small>':'先にフォールド<small>番が来たら降りる</small>')+'</button><p class="wt">'+m+'</p></div>':'<div class="row"><p style="margin:0;flex:1">'+m+'</p>'+sk+'</div>';bind();return}
   const L=hint.L,bet=g.cur?'レイズ':'ベット';
-  A.innerHTML='<div class="big"><button id="af" '+(L.call?'':'disabled')+'>フォールド<small>降りる</small></button><button id="ac">'+(L.call?'コール '+L.call:'チェック')+'<small>'+(L.call?'同じ額を出す':'賭けずに回す')+'</small></button><button id="ar" class="main" '+(L.canRaise?'':'disabled')+'></button></div>'+(L.canRaise?'<div class="row"><button id="b0">最小 '+L.min+'</button><button id="b1">半分 '+L.half+'</button><button id="b2">上限 '+L.max+'</button><input type="range" id="rg" aria-label="賭ける額" min="'+L.min+'" max="'+L.max+'" value="'+rto+'"></div>':'');
+  A.innerHTML='<div class="big"><button id="af" '+(L.call?'':'disabled')+'>フォールド<small>降りる</small></button><button id="ac">'+(L.call?'コール '+L.call:'チェック')+'<small>'+(L.call?'同じ額を出す':'賭けずに回す')+'</small></button><button id="ar" class="main" '+(L.canRaise?'':'disabled')+'></button></div>'+(L.canRaise?'<div class="row"><button id="b0">最小 '+L.min+'</button><button id="b1">半分 '+L.half+'</button><button id="b2">上限 '+L.max+'</button></div><div class="row"><input type="range" id="rg" aria-label="賭ける額" min="'+L.min+'" max="'+L.max+'" value="'+rto+'"></div>':'');
   const lab=()=>{$('ar').innerHTML=L.canRaise?bet+' '+rto+'<small>'+(rto===L.potTo?'ポットの上限':rto===L.max?'持ち分すべて':g.cur?'まで上げる':'この額を賭ける')+'</small>':bet+'<small>今はできません</small>'};lab();
   if(!L.canRaise)A.insertAdjacentHTML('beforeend','<div class="row"></div>');(A.querySelector('#b2')||A.querySelector('.row')).insertAdjacentHTML(L.canRaise?'afterend':'beforeend','<button id="hb" aria-expanded="'+tipOn+'">'+(tipOn?'閉じる':'？ヒント')+'</button>');$('hb').onclick=()=>{tipOn=!tipOn;acts();coach(g.board.length>=3?X.best(g.P[0].hole,g.board):null);if(tipOn&&$('coach').getBoundingClientRect().top>innerHeight-160)go2('coach')};
   $('af').onclick=()=>go('fold');$('ac').onclick=()=>go('call');$('ar').onclick=()=>go('raise');
@@ -625,6 +630,7 @@ function route(){
 addEventListener('hashchange',route);
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return;
   if(!$('v-play').hidden&&e.key==='Enter'&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SUMMARY'&&$('nx'))return $('nx').click();
+  if(!$('v-play').hidden&&e.key==='z')return $('ub')?.click();
   if(!$('v-play').hidden&&hint&&early<0){if(e.key==='f'&&hint.L.call)go('fold');if(e.key==='c')go('call');if(e.key==='r'&&hint.L.canRaise)go('raise')}else if(!$('v-play').hidden&&e.key==='f')flipEarly();
   if(!$('v-quiz').hidden&&Q?.cur&&/^[1-4]$/.test(e.key))answer(e.key-1)});
 function boot(d){
