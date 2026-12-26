@@ -52,7 +52,7 @@ nav a[aria-current]{background:var(--red);color:#fff}
 .st{display:flex;justify-content:center;align-items:flex-end;gap:6px;font-size:23px;font-weight:900;line-height:1.1}.st small{font-size:13px;font-weight:700;color:#ffc9cf}
 .coin{--u:16px;display:block;flex:none;height:auto;width:calc(var(--n)*var(--u));overflow:visible;filter:drop-shadow(0 2px 2px #0007)}
 .last{min-height:22px;margin-top:3px;font-size:14px;font-weight:900;border-radius:99px;padding:1px 10px;white-space:nowrap}.last:empty{visibility:hidden}.last b{font-size:21px;line-height:1.2}.last i{font-style:normal;font-size:12px}.last em{display:none;font-style:normal}
-#snd{position:absolute;inset:0 0 auto;display:flex;gap:4px;z-index:30;pointer-events:none}#snd button{pointer-events:auto;min-width:44px;padding:2px 6px;font-size:12px;line-height:1.25;background:#1d0509;color:#ffc9cf;border-color:#7a2634}#snd button small{display:block;font-size:12px}#snd button[aria-pressed=true]{background:#fff3c4;color:#22090f;border-color:var(--yel)}#snd button:last-child{margin-left:auto}/* 携帯: 上の席のカードに重ならないよう、自分の手札の左にまとめる */@media(min-width:350px) and (max-width:700px){#snd{inset:452px auto auto 0;flex-direction:column}#snd button{padding:2px 4px;min-width:46px;min-height:44px}#snd button:last-child{margin-left:0}}
+#snd{position:absolute;inset:-6px auto auto 0;display:flex;gap:3px;z-index:30;pointer-events:none}#snd button{pointer-events:auto;min-width:42px;padding:2px 3px;font-size:12px;line-height:1.25;background:#1d0509;color:#ffc9cf;border-color:#7a2634}#snd button small{display:block;font-size:12px}#snd button[aria-pressed=true]{background:#fff3c4;color:#22090f;border-color:var(--yel)}#newt{position:absolute;top:-6px;right:0;z-index:30;min-width:58px;min-height:44px;padding:2px 4px;font-size:12px;line-height:1.25;background:#1d0509;color:#fff;border-color:#a2475a}#newt small{display:block;font-size:12px}#newt.arm{background:var(--yel);color:#22090f;border-color:#fff}/* 携帯: 上の席のカードに重ならないよう、自分の手札の左にまとめる */@media(min-width:350px) and (max-width:700px){#snd{inset:452px auto auto 0;flex-direction:column}#snd button{padding:2px 4px;min-width:46px;min-height:44px}}
 /* 相手の顔。広い時は席の外側、せまい時は持ち点の横 */
 .face{display:block;border-radius:50%}.plate>.face{position:absolute;width:46px;height:46px;top:50%;margin-top:-23px;left:-22px;filter:drop-shadow(0 2px 3px #0008)}.plate.fr>.face{left:auto;right:-22px}.plate.f{padding-left:22px}.plate.f.fr{padding-left:4px;padding-right:22px}.hand .face{display:inline-block;width:28px;height:28px;vertical-align:middle;margin-right:6px}
 /* くわしい解説 */
@@ -175,10 +175,10 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14p
 
 <main>
 <section id="v-play"><div id="play"><div class="in">
- <div><div class="table" id="table"><div class="felt"></div><div id="snd"><button data-k="bgm">BGM</button><button data-k="se">効果音</button><button data-k="vo">声</button></div><div class="mid"><div id="pot"></div><div id="board"></div></div><div id="seats"></div></div>
+ <div><div class="table" id="table"><div class="felt"></div><div id="snd"><button data-k="bgm">BGM</button><button data-k="se">効果音</button><button data-k="vo">声</button></div><button id="newt"></button><div class="mid"><div id="pot"></div><div id="board"></div></div><div id="seats"></div></div>
   <div id="acts" aria-live="polite"></div><div id="ord"></div></div>
  <aside id="coach" aria-label="コーチと判定" aria-live="polite"></aside>
- <div class="row set"><label>人数 <select id="nsel"><option value="2">2人</option><option value="4">4人</option><option value="6">6人</option><option value="8">8人</option></select></label><label>敵の強さ <select id="lvsel"><option value="1">やさしい</option><option value="2">ふつう</option><option value="3">つよい</option></select></label><button id="newt">全員そろえて最初から</button><label><input type="checkbox" id="stp">1手ごとに止めて解説</label><label><input type="checkbox" id="cch">打つ前にヒント</label><label><input type="checkbox" id="fst">CPUを速く</label><span id="net"></span><label>BGMの曲 <select id="tunesel"><option value="0">ラウンジ</option><option value="1">ボサノバ</option><option value="2">ローファイ</option></select></label><label>声 <select id="vksel"><option value="0">やさしい声</option><option value="1">低い声</option><option value="2">元気な声</option></select></label><label>効果音 <select id="volsel"><option value="0">小</option><option value="1">中</option><option value="2">大</option></select></label><button id="zero">成績をリセット</button><a id="syl" href="#lab" hidden>端末をつなぐ</a></div>
+ <div class="row set"><label>人数 <select id="nsel"><option value="2">2人</option><option value="4">4人</option><option value="6">6人</option><option value="8">8人</option></select></label><label>敵の強さ <select id="lvsel"><option value="1">やさしい</option><option value="2">ふつう</option><option value="3">つよい</option></select></label><label><input type="checkbox" id="stp">1手ごとに止めて解説</label><label><input type="checkbox" id="cch">打つ前にヒント</label><label><input type="checkbox" id="fst">CPUを速く</label><span id="net"></span><label>BGMの曲 <select id="tunesel"><option value="0">ラウンジ</option><option value="1">ボサノバ</option><option value="2">ローファイ</option></select></label><label>声 <select id="vksel"><option value="0">やさしい声</option><option value="1">低い声</option><option value="2">元気な声</option></select></label><label>効果音 <select id="volsel"><option value="0">小</option><option value="1">中</option><option value="2">大</option></select></label><button id="zero">成績をリセット</button><a id="syl" href="#lab" hidden>端末をつなぐ</a></div>
 </div></div></section>
 
 <section id="v-quiz" hidden><div id="quiz"><div class="in"><h2>クイズ</h2><div id="cats"></div><div id="qz"></div></div></div></section>
@@ -279,6 +279,8 @@ let tm=0,hint=null,rto=0,shown=0,dealt=true,rev=null,tipOn=false,early=-1; // sh
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 function fresh(net=0){S.g=X.create(S.n,CPU.slice(0,S.n-1));S.g.P[0].net=net;start()}
 function start(){clearTimeout(tm);S.dec=[];S.wait=false;hint=rev=null;shown=0;dealt=false;early=-1;S.g.cut=true;X.start(S.g);loop()}
+// 「最初から」: 全員のチップをそろえて1手目から。押し間違いで消えないよう、3秒以内に2回押した時だけ始める（成績は残す）
+let armed=0;function againUI(on){clearTimeout(armed);armed=on?setTimeout(againUI,3000):0;const b=$('newt');b.innerHTML=on?'もう一度<small>押す</small>':'最初から<small>やり直す</small>';b.classList.toggle('arm',!!on)}
 const netNow=()=>S.g.P[0].net-(S.g.over?0:S.g.P[0].total),alive=()=>S.g.P.filter(p=>p.stack).length;
 function deal(){ // 次の手へ。チップが無くなった人は席を立つ
   clearTimeout(tm);const g=S.g;if(!g.P[0].stack||alive()<2)return fresh(g.P[0].net);
@@ -631,7 +633,7 @@ function boot(d){
   if(o&&typeof o==='object')S={...S,...o};if(!GAP[S.n]||S.n===4&&!S.n6)S.n=6;S.n6=1; /* 前の初期値の4人は、1回だけ6人に変える */if(!(S.cat==='mix'||CATS[S.cat])||o&&!o.d)S.cat='scene';S.d=S.d||{};S.rec=S.rec||[];
   A.load(S.hist);delete S.hist;A.bind(S);
   $('nsel').value=S.n;if(![1,2,3].includes(S.foe))S.foe=3;$('lvsel').value=S.foe;$('lvsel').onchange=e=>{S.foe=+e.target.value;save()};sndUI();$('cch').checked=S.coach;$('fst').checked=S.fast;$('stp').checked=S.step;
-  $('nsel').onchange=e=>{const net=netNow();S.n=+e.target.value;fresh(net)};$('newt').onclick=()=>fresh(netNow());
+  $('nsel').onchange=e=>{const net=netNow();S.n=+e.target.value;fresh(net)};againUI();$('newt').onclick=()=>{if(!armed)return againUI(1);againUI();fresh(netNow())};
   $('cch').onchange=e=>{S.coach=e.target.checked;save();draw()};$('fst').onchange=e=>{S.fast=e.target.checked;save()};
   $('stp').onchange=e=>{S.step=e.target.checked;save()};
   $('zero').onclick=()=>{S.hands=S.good=S.all=0;fresh()};
