@@ -307,23 +307,27 @@ const PLO = (HAND4 => {
     }
     return win / T;
   }
-  const HARD = { wide: 1, up: 1, val: 1.25, bet: .9, bluff: .08, rz: .62, rzp: .9, call: .02, tr: 500, kr: 2, kc: 1, kp: .3, mx: 5 };
+  const HARD = { wide: 1, up: 1, val: 1.25, bet: .9, bluff: .08, rz: .62, rzp: .9, call: .02, tr: 500, kr: 2, kc: 1, kp: .3, mx: 5, sm: .5, ck: .5, thin: 1.15 }; // sm=リバーの小さい賭けの重み ck=リバーでチェックした人は弱めに見る
   function hard(g, p, L) { // 席と賭けられ方に合わせて手札を絞り、強い時は大きく賭け、足りない時は降りる
     const r = Math.random, H = HARD, i = g.toAct, T = p.tight, A = p.aggr; // 性格は、正しい打ち方から少しだけずらす
     if (!g.st) { const t = top(p), R = range(g, i); if (L.canRaise && t < R.up * H.up * (.85 + A * .3) && r() < .95) return ['raise', L.potTo]; return !L.call || t < R.enter * H.wide * (1.12 - T * .24) ? ['call'] : ['fold']; }
     const foes = g.P.map((q, j) => j).filter(j => j !== i && !g.P[j].folded), opp = foes.length, fair = 1 / (opp + 1), need = L.call / (L.pot + L.call);
-    const ks = foes.map(j => { let k = 1; for (const e of g.log) if (e.i === j) k += e.st ? e.k === 'raise' ? H.kr * (e.st === g.st ? 1 : .7) : e.k === 'call' && e.c ? H.kc : 0 : e.k === 'raise' ? H.kp : 0; return Math.min(H.mx, k); });
-    const e = readEq(p.hole, g.board, ks, H.tr), o = order(g).filter(j => !g.P[j].folded && !g.P[j].allin), late = o[o.length - 1] === i, river = g.st === 3, big = e > Math.max(.6, fair * 1.6);
+    const read = (sm, sf = 1) => foes.map(j => { let k = 1, ck = false; for (const e of g.log) if (e.i === j) { ck = e.st === 3 && e.k === 'call' && !e.c;
+      k += e.st ? e.k === 'raise' ? H.kr * (e.st === g.st ? sm : .7) : e.k === 'call' && e.c ? H.kc : 0 : e.k === 'raise' ? H.kp : 0; } return Math.min(H.mx, ck ? 1 + (k - 1) * sf : k); }), ks = read(1);
+    const e = readEq(p.hole, g.board, ks, H.tr), o = order(g).filter(j => !g.P[j].folded && !g.P[j].allin), late = o[o.length - 1] === i, river = g.st === 3, big = e > Math.max(.6, fair * 1.6), made = river && cat(score(p.hole, g.board)) > 4;
     if (!L.call) { // 勝っていそうなら賭ける。リバーは次が無いので、強い手でのチェックはしない。ブラフはどうせ負ける手だけで
       if (!L.canRaise) return ['call'];
       if (e > fair * H.val && (big && river || r() < (big ? .96 : H.bet))) return ['raise', e > fair * 1.5 ? L.potTo : L.half];
+      if (river && late && made && readEq(p.hole, g.board, read(1, H.ck), H.tr) > Math.max(.52, fair * H.thin)) return ['raise', L.half]; // 全員がチェックした最後の番に、フラッシュ以上でそのまま待たない
       return opp < 3 && (river ? opp === 1 && e < .2 && r() < H.bluff * 3 * (.4 + A) : late && r() < H.bluff * (.4 + A)) ? ['raise', L.potTo] : ['call'];
     }
     if (L.canRaise && e > Math.max(H.rz, fair * 1.5) && (e > .85 || r() < H.rzp)) return ['raise', L.potTo];
+    if (made && L.canRaise && g.raises === 1 && L.call <= (L.pot - L.call) * .6 && e > .4 && readEq(p.hole, g.board, read(H.sm), H.tr) > H.rz) return ['raise', L.half]; // リバーの小さい賭けは、そこまで強い手と見ない。勝っていそうなら上げる
     return e > need + H.call ? ['call'] : ['fold'];
   }
   function decide(g, trials = 260) {
     const p = g.P[g.toAct], L = legal(g), r = Math.random, T = p.tight, A = p.aggr, size = () => r() < .55 ? L.potTo : L.half, lv = p.lv || g.lv;
+    if (g.st === 3 && L.canRaise && cat(score(p.hole, g.board)) > 3 && !beaten(p.hole, g.board).n) return ['raise', lv === 1 ? L.half : L.potTo]; // リバーで絶対に負けない手は、どの強さでも必ず賭ける・上げる
     if (lv === 1) return easy(g, p, L); if (lv === 3) return hard(g, p, L);
     if (g.st === 0) {
       const t = top(p), R = range(g, g.toAct), wide = .55 + (1 - T) * 1.1;
