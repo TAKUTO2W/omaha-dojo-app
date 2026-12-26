@@ -45,14 +45,20 @@ const COACH = (X => {
   }
   const label = (x, cur) => x.rec === 'fold' ? 'フォールド' : x.rec === 'call' ? (x.L.call ? 'コール' : 'チェック') : cur ? 'レイズ' : 'ベット';
 
+  // 最初の4枚の強さは「100手中の何番目」で言う（1番がいちばん強い）。境目 lims と比べた大小が、丸めた数字でも逆にならないようにする
+  const nth = x => Math.max(1, Math.min(100, Math.round(x * 100)));
+  function rank(t, ...lims) { let n = nth(t); for (const l of lims) { const m = nth(l); if (t > l && n <= m) n = Math.min(100, m + 1); if (t <= l && n > m) n = m; } return n; }
+  const power = t => t <= .1 ? 'とても強い' : t <= .25 ? '強い' : t <= .45 ? 'まあまあ' : t <= .7 ? '弱め' : '弱い';
+
   // 1手の判定。v: 2=良い 1=まずまず 0=見直し。w=理由の文の並び、better=おすすめの手（think の rec と同じ手になる）
   function judge(g, x, type, to, i = 0) {
     const p = g.P[i], L = x.L, c = L.call, w = []; let v = 2, better = '';
     if (x.pre) {
-      const { t, r } = x, nm = SEAT[X.pos(g, i)][0], T = `上位${Math.max(1, Math.round(t * 100))}%`, lim = `上位${Math.round(r.enter * 100)}%`, up = `上位${Math.round(r.up * 100)}%`;
-      w.push(`手札は${T}の強さ。${shape(p.hole).join('。')}。`);
+      const { t, r } = x, nm = SEAT[X.pos(g, i)][0], T = rank(t, r.enter, r.up), lim = `${nth(r.enter)}番目`, up = `${nth(r.up)}番目`;
+      w.push(`手札の強さは、100手中およそ<b>${T}番目</b>（1番がいちばん強い）で「${power(t)}」。${shape(p.hole).join('。')}。`);
       const now = !g.raises ? (r.limp ? '参加者がいる場面' : 'まだ誰も上げていない場面') : g.raises === 1 ? '1回上げられた場面' : `${g.raises}回上げ合った場面`;
-      const base = c && r.enter === r.up ? `${nm}の席で${now}なら、目安は${lim}まで。入るときは上げるのが基本です。` : c ? `${nm}の席で${now}なら、参加の目安は${lim}まで、上げる目安は${up}までです。` : `タダで続けられます。上げる目安は${up}までです。`;
+      const fit = t > r.enter ? `この手札は${T}番目なので、<b>届いていません</b>。` : `この手札は${T}番目なので、入っています。`;
+      const base = c && r.enter === r.up ? `${nm}の席で${now}なら、参加してよいのは<b>${lim}まで</b>。入るときは上げるのが基本です。${fit}` : c ? `${nm}の席で${now}なら、参加してよいのは<b>${lim}まで</b>、上げてよいのは${up}までです。${fit}` : `タダで続けられます。上げてよいのは${up}までです。`;
       if (type === 'fold') {
         w.push(base); v = t > r.enter ? 2 : t > r.enter * .75 ? 1 : 0;
         w.push(v === 2 ? '目安より弱いので、チップを使わずに降りて正解です。' : v === 1 ? '目安の境目の手札です。降りても大きな損ではありません。' : '十分に参加できる手札でした。降りすぎると、参加料だけが減っていきます。');
@@ -109,7 +115,7 @@ const COACH = (X => {
   // 手が終わった後: 相手の本当の手札での勝率と、判断と結果のちがい
   const real = (g, i = 0) => X.known(g.P[i].hole, X.live(g).filter(q => q !== g.P[i]).map(q => q.hole), g.board, 1200);
   function wrapUp(g, dec, i = 0) {
-    const r = g.result, p = g.P[i], me = r.hands[i].s, rest = g.P.filter((q, k) => k !== i && !q.folded).map(q => r.hands[g.P.indexOf(q)].s), o = [];
+    const r = g.result, p = g.P[i], me = r.hands[i]?.s, rest = !r.hands[i] ? [] : g.P.filter((q, k) => k !== i && !q.folded).map(q => r.hands[g.P.indexOf(q)].s), o = [];
     if (p.folded && rest.length) { const m = Math.max(...rest); o.push(`あなたが降りずに最後まで見ていたら、残った相手に${me > m ? '勝つ役' : me === m ? '引き分ける役' : '負ける役'}でした。`); }
     if (!dec.length) return o.join('');
     const bad = dec.filter(d => !d.v).length;
@@ -117,6 +123,100 @@ const COACH = (X => {
     else o.push(p.folded ? '降りた時点で分かることだけで考えれば、納得できる判断です。後から見える結果とは分けて考えましょう。' : r.gain[i] < 0 ? '判断に大きな間違いはありません。負けたのは運の部分で、同じ場面なら同じ手で大丈夫です。' : '判断にも大きな間違いはありません。この調子です。');
     return o.join('');
   }
-  return { ST, SEAT, seat, shape, warn, think, label, judge, real, wrapUp, pct };
+  /* ---------- くわしい解説（手札の見方 → 場面の見方 → 手の比べ方 → 次からの決まり） ---------- */
+  // 4枚から選べる2枚の組は6通り。どの組が働くかを1つずつ見る。g: 2=よく働く 1=働く 0=働かない
+  function six(h) {
+    const o = h.slice().sort((a, b) => b - a), cnt = {}, su = [0, 1, 2, 3].map(s => o.filter(c => (c & 3) === s)), done = {}, out = []; o.forEach(c => cnt[c >> 2] = (cnt[c >> 2] || 0) + 1);
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+      const a = o[i], b = o[j], x = a >> 2, y = b >> 2, gap = x - y, t = []; let g = 0;
+      if (!gap) { const left = 4 - cnt[x]; if (done[x]) t.push('同じペアのくり返し'); else { done[x] = 1; g = left === 2 ? x >= 9 ? 2 : 1 : 0; t.push(left === 2 ? 'ペア' : left === 1 ? 'ペア（残り1枚だけ）' : 'ペア（残りなし）'); } }
+      else {
+        if ((a & 3) === (b & 3)) { const m = su[a & 3]; if (a === m[0] && b === m[1]) { g = x === 12 ? 2 : 1; t.push(x === 12 ? '最強のフラッシュ' : x >= 10 ? '強めのフラッシュ' : '小さいフラッシュ'); } else t.push('同じマークのくり返し'); }
+        if (gap <= 2 || gap <= 4 && y >= 8 || x === 12 && y <= 3) { g = g && x >= 9 ? 2 : 1; t.push('ストレート'); }
+        if (!t.length) t.push('働かない');
+      }
+      out.push({ a, b, g, t: t.join('・') });
+    }
+    return out;
+  }
+  const KIND = {
+    quad: ['同じ数字が4枚', 'いちばん弱い形です。使えるのは2枚だけで、3枚目も4枚目も自分で持っているので、もう伸びません。', '同じ数字が4枚なら、迷わず降りる形と覚えましょう。'],
+    trip: ['同じ数字が3枚', '絵札が3枚あると強そうに見えますが、オマハでは弱い形です。使えるのは2枚だけなので、3枚目は手札の中で休んでいるだけ。しかも自分で当たりを1枚減らしています。', '同じ数字が3枚の手は「ペア1組と、働かないカード」と考えます。上げられたら降りるのが基本です。続けた時は、最後の1枚が場に出なければ、大きな賭けには付き合いません。'],
+    aa: ['Aのペア入り', '最初の4枚ではいちばん頼れるペアです。ただ、場が開いてもAのペアのままなら、オマハでは負けやすい手です。', 'Aのペアは、カードが少ないうちに多く賭けておく手です。場が開いて何も伸びず、大きく賭けられたら、未練なく降ります。'],
+    two: ['ペアが2組', '場に同じ数字が出てスリーカードになる道が2本あります。', 'ペア2組の手は、スリーカードを狙う手です。場で3枚目が出なければ、賭けられた時に降ります。小さいペアのスリーカードは、上のスリーカードに負けることも忘れずに。'],
+    pair: ['ペア1組', 'ペアのほかの2枚が助けてくれるかどうかで、強さが大きく変わります。', 'ペア1組の手は「残りの2枚がマークかつながりで働くか」を見ます。働かないなら、見た目より弱い手です。'],
+    run: ['数字が近い4枚', '4枚がストレートで協力し合う、オマハらしい良い形です。1回で当たるカードの枚数が多くなります。', '数字が近い4枚は、ストレートを狙う手です。いちばん上のストレートになる待ちかどうかを確かめてから、チップを入れます。'],
+    ace: ['Aと同じマーク入り', 'Aと同じマークの組は、フラッシュが完成すればいちばん強くなります。', 'Aと同じマークの組は、完成した時に負けないのが強みです。同じマークが場に2枚以上出たら、続ける価値が上がります。'],
+    odd: ['1枚が浮いた形', '3枚は協力していますが、離れた1枚がほとんど働きません。3枚で戦うようなものです。', '4枚のうち1枚が浮いている手は、1段弱く見ます。早い席では降り、後ろの席で安く入れる時だけ使います。'],
+    junk: ['ばらばらの4枚', '協力する組が少なく、場が開いても強い役になりにくい形です。', '絵札が入っていても、組になって働かなければ降ります。「高いカードがある」だけでは参加の理由になりません。']
+  };
+  function kind(h) {
+    const r = h.map(c => c >> 2).sort((a, b) => b - a), n = r.map(x => r.filter(y => y === x).length), m = Math.max(...n), ps = [...new Set(r.filter((_, i) => n[i] === 2))];
+    if (m === 4) return 'quad'; if (m === 3) return 'trip'; if (ps.includes(12)) return 'aa'; if (ps.length === 2) return 'two'; if (ps.length) return 'pair';
+    if (r[0] - r[3] <= 5) return 'run'; if (h.some(c => c >> 2 === 12 && h.some(d => d !== c && (d & 3) === (c & 3)))) return 'ace';
+    return r[0] - r[2] <= 4 || r[1] - r[3] <= 4 ? 'odd' : 'junk';
+  }
+  const one3 = n => n >= .45 && n <= .55 ? '2回に1回' : `${Math.round(1 / n * 10) / 10}回に1回`;
+  const ranks = a => { const m = new Map; for (const c of a) m.set(c >> 2, (m.get(c >> 2) || 0) + 1); return [...m].sort((x, y) => y[0] - x[0]).map(([k, n]) => `${X.RANK[k]}（${n}枚）`).join('、'); };
+
+  // see=見方と考え方（打つ前のヒントにも使うので、おすすめは書かない） ask=自分への質問 opts=選べる手の比べ方 rule=次からの決まり
+  function lesson(g, x, i = 0) {
+    const p = g.P[i], L = x.L, c = L.call, h = p.hole, see = [], ask = [], live = X.live(g), later = g.P.filter((q, j) => j !== i && !q.folded && !q.allin && (!q.acted || q.bet < g.cur)).length, after = X.order(g, 1).filter(j => !g.P[j].folded), last = after[after.length - 1] === i;
+    const hit = g.log.filter(e => e.st === g.st && e.k === 'raise').pop(), nm = SEAT[X.pos(g, i)][0]; let rule;
+    const price = c ? `払うのは${c}。勝てば、自分の分も入れて${L.pot + c}のポットを取れます。${c}÷${L.pot + c}で、<b>必要な勝率は${pct(x.need)}</b>（${one3(x.need)}勝てば元が取れる）です。` : 'ここは<b>タダで続けられます</b>。降りる理由はありません。';
+    if (x.pre) {
+      const s = six(h), k = kind(h), K = KIND[k], work = s.filter(o => o.g).length, a = [`<b>${K[0]}</b>。${K[1]}`, `オマハは手札から必ず2枚を使います。4枚から選べる組は6通りで、この手で働く組は<b>${work}通り</b>です。`];
+      const cnt = {}; h.forEach(z => cnt[z >> 2] = (cnt[z >> 2] || 0) + 1);
+      for (const z of Object.keys(cnt).map(Number).sort((q, w) => w - q)) if (cnt[z] === 2 || cnt[z] === 3) a.push(cnt[z] === 2 ? `残りの${X.RANK[z]}は2枚。最初の3枚の場にもう1枚出て、スリーカードになるのは約12%（8回に1回）です。` : `残りの${X.RANK[z]}は1枚だけ。最初の3枚の場に出るのは約6%（16回に1回）で、ふつうのペアの半分しかありません。`);
+      see.push({ h: '手札の見方', six: s, p: a });
+      const b = []; b.push(`あなたは${nm}。${later ? `このあと、まだ${later}人が動けます。人数が多いほど、もっと強い手札の人がいやすくなります。` : 'このあとに動く人はいません。'}`);
+      if (hit) { const q = X.pos(g, hit.i), early = ['UTG', 'UTG+1', 'LJ'].includes(q); b.push(`${g.P[hit.i].name}（${q}）が${hit.b}まで上げています。${early ? '早い席から上げる人は、手札をよく絞っているのがふつうです。' : ['BTN', 'CO', 'SB'].includes(q) ? '後ろの席からの上げは、少し広めの手札も入っています。' : ''}${g.raises > 1 ? `これで${g.raises}回目の上げ。回数が増えるほど、Aのペアなど本当に強い手札が多くなります。` : ''}`); }
+      else if (c) b.push(x.r.limp ? '前の人は、上げずに参加しています。強い手札なら、ふつうは上げてくる場面です。' : 'まだ誰も上げていません。');
+      b.push(price + (c ? 'ただ、最初の4枚では数字だけで決めません。場が開くたびにまた賭けられ、途中で降りる分だけ、実際に取れるのは勝率より少なくなります。' : ''));
+      if (g.P.length > 2 || !last) b.push(last ? 'フロップから先は、いちばん最後に動けます。相手の動きを見てから決められるので有利です。' : 'フロップから先は、あなたの後に動く相手がいます。相手の動きを見る前に決めるので、少し不利です。');
+      see.push({ h: '場面の見方', p: b });
+      ask.push('6通りの組のうち、いくつが働いている？', later || !last ? '後ろに人が残っていても、続けたい手札？' : '最後に動ける有利さを足すと、どう？', `参加してよいのは${nth(L.call ? x.r.enter : x.r.up)}番目まで。この手札は${rank(x.t, x.r.enter, x.r.up)}番目。`);
+      rule = { h: '次からの決まり', p: [K[2]] };
+    } else {
+      const b = g.board, me = X.score(h, b), ct = X.cat(me), bt = X.beaten(h, b), d = X.rest([...h, ...b]), who = {}, river = b.length === 5, a = [], w = [];
+      for (let q = 0; q < d.length; q++) for (let z = q + 1; z < d.length; z++) { const s = X.pairScore(d[q], d[z], b); if (s > me) { const k = X.cat(s); who[k] = (who[k] || 0) + 1; } }
+      a.push(`今の役は<b>${X.name(me)}</b>。${bt.n ? `相手が持てる2枚の組${bt.all}通りのうち、${bt.n}通り（${pct(bt.n / bt.all)}）に負けています。相手は4枚から6組も作れるので、見た目より負けやすくなります。` : '今は、これに勝てる手がありません（ナッツ）。'}`);
+      const top = Object.entries(who).sort((q, z) => z[1] - q[1]).slice(0, 3); if (top.length) a.push(`負けている相手の形：${top.map(([k, n]) => `${X.CAT[k]}${+k === ct ? '（もっと上）' : ''} ${n}通り`).join('、')}。`);
+      const outs = river ? [] : X.bigOuts(h, b), o = outs.length, un = 48 - b.length; let nut = 0;
+      if (o) { nut = outs.filter(z => !X.beaten(h, [...b, z]).n).length; const two = b.length === 3 ? `、残り2回のどちらかなら約${pct(1 - (un - o) * (un - 1 - o) / (un * (un - 1)))}` : ''; a.push(`ストレート以上に伸びるカードは<b>${o}枚</b>：${ranks(outs)}。次の1枚で出るのは約${pct(o / un)}${two}です。`); a.push(nut === o ? 'どれが出ても、その時点でいちばん強い役になります。とても良い待ちです。' : nut ? `そのうち、出た時にいちばん強い役になるのは${nut}枚だけです。` : 'ただし、完成してもいちばん強い役にはなりません。もっと上を持つ相手に払うことがあります。'); }
+      else if (!river) a.push('次の1枚でストレート以上に伸びるカードはありません。');
+      see.push({ h: '手の見方', p: a });
+      const sc = [0, 0, 0, 0], rc = {}; b.forEach(z => { sc[z & 3]++; rc[z >> 2] = (rc[z >> 2] || 0) + 1; }); const mx = Math.max(...sc), pd = Object.values(rc).some(z => z > 1); let st = false; for (let q = 0; q < d.length && !st; q++) for (let z = q + 1; z < d.length; z++) { const k = X.cat(X.pairScore(d[q], d[z], b)); if (k === 4) { st = true; break; } }
+      const tx = []; if (pd) tx.push('同じ数字があるので、フルハウスの人がいるかもしれません'); if (mx >= 3) tx.push('同じマークが3枚以上あるので、フラッシュの人がいるかもしれません'); else if (mx === 2 && !river) tx.push('同じマークが2枚あり、もう1枚出るとフラッシュができます'); if (st) tx.push('ストレートがもう作れる場です'); w.push(tx.length ? `場：${tx.join('。')}。` : '場：まだ大きな役ができにくい、静かな場です。');
+      if (hit) { const z = g.P[hit.i], f = hit.k && hit.q ? (hit.b - (g.log.filter(e => e.st === g.st && e.i === hit.i && e !== hit).pop()?.b || 0)) / hit.q : 0; w.push(`${z.name}が${hit.t.replace(/（全部）/, '')}。${g.raises > 1 ? '賭けた後にさらに上げるのは、強い役か大きな待ちのことが多い動きです。' : f >= .8 ? 'ポットいっぱいに近い賭けは、強い役か大きな待ちのことが多い動きです。' : f ? '小さめの賭けなので、中くらいの手や待ちも入っています。' : ''}`); }
+      else w.push(`まだ誰も賭けていません。${last ? 'あなたが最後なので、前の人が見せた弱さを使えます。' : '後ろに動く人がいるので、賭けると上げ返されることもあります。'}`);
+      w.push(price); w.push(`相手${x.opp}人の手札を仮に置いて計算した<b>勝率は約${pct(x.e)}</b>。${c ? '' : `全員が同じ強さなら${pct(x.fair)}です。`}`);
+      const eff = Math.min(p.stack, Math.max(...live.filter(q => q !== p).map(q => q.stack + q.bet - p.bet))), spr = eff / (L.pot + c); if (!river && eff > 0) w.push(spr <= 1 ? '残りのチップはポットより少なめ。次に賭けると、ほぼ全部を出す勝負になります。' : `残りのチップはポットの約${num(spr)}倍。${spr > 4 ? 'この先に大きな賭けが来ることも考えて決めます。' : ''}`);
+      see.push({ h: '場面の見方', p: w });
+      ask.push(bt.n ? `今の役で負けている${pct(bt.n / bt.all)}の相手は、ここまで残っていそう？` : 'いちばん強い手で、相手にどれだけ払ってもらう？'); if (!river && o) ask.push(`伸びるカード${o}枚のうち、最強になるのは${nut}枚。それで足りる？`); ask.push(c ? `勝率 約${pct(x.e)} は、必要な ${pct(x.need)} に届いている？` : `勝率 約${pct(x.e)} は、平均の ${pct(x.fair)} よりはっきり高い？`);
+      const R = [];
+      if (!bt.n) R.push(river ? 'リバーで最強の手なら、必ず賭けます。チェックで終わると、もらえるはずのチップが0になります。' : '最強の手は、待たずに賭けます。タダで次のカードを見せると、相手の待ちが完成してしまうことがあります。');
+      else if (x.rec === 'raise') R.push(river ? '勝っていることが多い手なら、リバーでは賭けて、弱い手にも払わせます。' : '勝っていることが多い手は、早いうちに賭けます。オマハは逆転が多いので、相手の待ちに安い値段で進ませないためです。');
+      else if (x.rec === 'fold') R.push('必要な勝率に届かない時は降ります。もう入れたチップは戻らないので、「これから払う分」だけで考えるのがコツです。');
+      else if (c) R.push('続けるかどうかは、必要な勝率と比べて決めます。目安は、ポットと同じ額の賭けなら約33%、ポットの半分の賭けなら25%です。');
+      else R.push(ct <= 2 ? 'ツーペアまでの手は、ポットを小さく保ちます。タダなら次を見て、大きく賭けられたら降りる手と考えます。' : '強く見えても、もっと上がある手では無理に賭けません。相手の動きを見てから決めます。');
+      if (x.rec !== 'fold' && !river) R.push(o ? `次に${ranks(outs).replace(/（\d枚）/g, '')}が出たら、手が伸びます。${mx === 2 ? '同じマークの3枚目や、' : ''}場に同じ数字が並んだら、いったん慎重になりましょう。` : '次のカードで何も変わらず、大きく賭けられたら、そこで降りてかまいません。');
+      rule = { h: '次からの決まり', p: R };
+    }
+    // 選べる手を並べて比べる。印は判定（judge）と同じ基準
+    const opts = [], add = (ty, t, why) => { const v = judge(g, x, ty, x.pre ? L.max : L.half, i).v; opts.push({ ty, t, m: x.rec === ty ? '◎' : ['×', '△', '○'][v], w: why(v) }); }, evc = x.e * (L.pot + c) - c;
+    if (x.pre) {
+      if (c) add('fold', 'フォールド', v => v === 2 ? '出すのは0。次の良い手札を待てます。' : v === 1 ? '境目の手札なので、降りても大きな損はありません。' : '十分戦える手札を捨てることになります。');
+      add('call', c ? `コール ${c}` : 'チェック', v => !c ? v === 2 ? 'タダで場の3枚を見られます。' : 'タダで見られますが、強い手札なので上げる方が得です。' : v === 2 ? '見合う額で、場の3枚を見にいけます。' : v === 1 ? '続けられますが、いちばん良い手ではありません。' : '場が合うことが少なく、合っても2番目に強い役で負けやすくなります。');
+      if (L.canRaise) add('raise', `レイズ ${L.max}`, v => v === 2 ? '相手を減らし、強い手札でポットを大きくできます。' : v === 1 ? '少し背伸び。上げ返されると苦しくなります。' : 'もっと強い手札の人だけが残り、大きなポットで不利になります。');
+    } else {
+      if (c) add('fold', 'フォールド', () => evc < 0 ? `これ以上は失いません。コールするより平均で約${num(-evc)}点の得です。` : `平均で約${num(evc)}点の得を捨てることになります。`);
+      add('call', c ? `コール ${c}` : 'チェック', () => c ? evc >= 0 ? `平均で約${num(evc)}点の得です。` : `平均で約${num(-evc)}点の損です。` : x.rec === 'raise' ? 'お金はかかりませんが、相手をタダで次へ進ませます。' : 'お金をかけずに次へ進めます。');
+      if (L.canRaise) add('raise', `${g.cur ? 'レイズ' : 'ベット'} ${L.half === L.max ? L.max : L.half + '〜' + L.max}`, v => x.rec === 'raise' ? '勝っていることが多いので、弱い手にも払わせます。' : v === 1 ? '相手が降りれば得ですが、続けられると苦しくなります。' : v === 2 ? '攻める手もあります。' : '弱い手は降りて、もっと強い手だけが残ります。');
+    }
+    return { see, ask, opts, rule };
+  }
+
+  return { lesson, six, kind, rank, nth, power, ST, SEAT, seat, shape, warn, think, label, judge, real, wrapUp, pct };
 })(typeof PLO === 'undefined' ? require('./engine.js') : PLO);
 if (typeof module !== 'undefined') module.exports = COACH;
