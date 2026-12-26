@@ -121,6 +121,7 @@ ul{margin:0;padding-left:1.2em}
 /* 学ぶ */
 .toc{display:flex;gap:6px;overflow-x:auto;padding-block:12px}.toc a{flex:none;color:inherit;padding:9px 12px;font-weight:700;font-size:15px}
 .les{padding-block:clamp(30px,4vw,56px)}.les:nth-of-type(odd){background:var(--soft)}
+#sy{margin-top:34px;padding-top:22px;border-top:2px solid var(--line)}#sy .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#syk{min-height:44px;width:12.5em;max-width:100%;border:2px solid var(--ink);border-radius:10px;padding:6px 12px;background:var(--bg);letter-spacing:.06em}.sym.key,.sym.ng{color:var(--ng);font-weight:700}#syo b{white-space:nowrap;font-size:20px;letter-spacing:.06em;user-select:all}
 .les h2{font-size:clamp(26px,3.6vw,38px);margin-bottom:14px}.les h3{font-size:19px;margin:0 0 6px}.les p{max-width:42em}
 .two{display:grid;gap:28px}@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}}
 .feltbox{background:var(--felt);color:#fff;border-radius:24px;padding:clamp(16px,2.6vw,28px)}
@@ -147,12 +148,12 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14p
  <div><div class="table" id="table"><div class="felt"></div><div class="mid"><div id="pot"></div><div id="board"></div></div><div id="seats"></div></div>
   <div id="acts" aria-live="polite"></div><div id="ord"></div></div>
  <aside id="coach" aria-label="コーチと判定" aria-live="polite"></aside>
- <div class="row set"><label>人数 <select id="nsel"><option value="2">2人</option><option value="4">4人</option><option value="6">6人</option><option value="8">8人</option></select></label><label><input type="checkbox" id="stp">1手ごとに止めて解説</label><label><input type="checkbox" id="cch">打つ前にヒント</label><label><input type="checkbox" id="fst">CPUを速く</label><span id="net"></span><button id="zero">成績をリセット</button></div>
+ <div class="row set"><label>人数 <select id="nsel"><option value="2">2人</option><option value="4">4人</option><option value="6">6人</option><option value="8">8人</option></select></label><label><input type="checkbox" id="stp">1手ごとに止めて解説</label><label><input type="checkbox" id="cch">打つ前にヒント</label><label><input type="checkbox" id="fst">CPUを速く</label><span id="net"></span><button id="zero">成績をリセット</button><a id="syl" href="#lab" hidden>端末をつなぐ</a></div>
 </div></div></section>
 
 <section id="v-quiz" hidden><div id="quiz"><div class="in"><h2>クイズ</h2><div id="cats"></div><div id="qz"></div></div></div></section>
 
-<section id="v-lab" hidden><div id="lab"><div class="in"><h2>分析</h2><nav id="lab-t" aria-label="分析の種類"></nav><div id="lab-b"></div></div></div></section>
+<section id="v-lab" hidden><div id="lab"><div class="in"><h2>分析</h2><nav id="lab-t" aria-label="分析の種類"></nav><div id="lab-b"></div><section id="sy" hidden aria-label="端末をつなぐ"></section></div></div></section>
 
 <section id="v-learn" hidden>
 <div class="in"><div class="toc"><a href="#two-three">2枚と3枚</a><a href="#pot-limit">賭けの上限</a><a href="#start-hands">最初の4枚</a><a href="#nuts">ナッツ</a><a href="#wrap">ラップ</a><a href="#habits">上達のコツ</a><a href="#words">用語</a></div></div>
@@ -189,7 +190,7 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14p
 <section class="les" id="words"><div class="in"><h2>用語</h2><dl id="dl"></dl></div></section>
 </section>
 </main>
-<script src="hands.js"></script><script src="engine.js"></script><script src="coach.js"></script><script src="scenes.js"></script><script src="solver.js"></script><script src="review.js"></script><script src="lab.js"></script>
+<script src="hands.js"></script><script src="engine.js"></script><script src="coach.js"></script><script src="scenes.js"></script><script src="solver.js"></script><script src="review.js"></script><script src="lab.js"></script><script src="sync.js"></script>
 <script>{
 const X=PLO,K=COACH,D=DRILL,$=i=>document.getElementById(i),pr=X.parse,pct=K.pct,R=n=>Math.random()*n|0,pickOf=a=>a[R(a.length)];
 const SN=['スペード','ハート','ダイヤ','クラブ'],ST=K.ST;
@@ -203,7 +204,25 @@ const KEY='omaha-dojo-v1';
 const CPU=[{name:'ケン',tight:.8,aggr:.35,say:'堅い'},{name:'ミナ',tight:.15,aggr:.3,say:'よく参加'},{name:'ゴウ',tight:.35,aggr:.9,say:'強気'},{name:'サチ',tight:.5,aggr:.55,say:'バランス'},{name:'リク',tight:.3,aggr:.6,say:'勝負好き'},{name:'ハル',tight:.65,aggr:.75,say:'慎重で強気'},{name:'ユイ',tight:.2,aggr:.5,say:'広く参加'}];
 let S={n:4,coach:true,fast:false,step:true,wait:false,g:null,dec:[],hands:0,good:0,all:0,q:{},best:0,cat:'scene',d:{},rec:[]};
 const A=LAB({X,K,$,one,cs,txt,pct,SN,CPU,save:()=>save()}); // 分析ページ（lab.js）
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let mine='',Y=null;const save=()=>{try{const t=JSON.stringify(S);localStorage.setItem(KEY,t);mine=t}catch(e){}Y?.touch()};
+
+/* ---- 端末をつなぐ（sync.js） ---- */
+function syncOn(){
+  if(window.claude||!SYNC.url)return;Y=SYNC.client({S,save:()=>{const y=Y;Y=null;save();Y=y},hands:A.all,merge:A.merge,after:()=>{A.fresh();if(!$('v-play').hidden)draw()}});
+  Y.note=syncUI;$('sy').hidden=$('syl').hidden=false;$('syl').onclick=()=>setTimeout(()=>$('sy').scrollIntoView(),60);syncUI();
+  if(Y.live())Y.run(true);
+  addEventListener('online',()=>Y.run(true));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden||!Y.live())return;
+    if(mine&&localStorage.getItem(KEY)!==mine)return location.reload(); // 別の画面で遊んだ分を、古い画面で上書きしない
+    Y.run(true)});
+}
+function syncUI(){
+  const on=Y.live(),t=Y.at(),b=$('sy'),msg=Y.text?`<p class="sym ${Y.state}" role="status">${Y.text}</p>`:'';
+  if(!Y.ok()){b.innerHTML='<h3>端末をつなぐ</h3><p>このブラウザーは古いため、使えません。新しくすると使えます。</p>';return}
+  if(!on){const v=$('syk')?.value||'';b.innerHTML=`<h3>端末をつなぐ</h3><p>パソコンと携帯に同じ合言葉を入れると、対戦の記録と成績が1つにまとまります。</p><form class="row" id="syf"><label>合言葉 <input id="syk" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX"></label><button class="main">つなぐ</button></form>${msg}`;$('syk').value=v;$('syf').onsubmit=e=>{e.preventDefault();Y.join($('syk').value)};return}
+  b.innerHTML=`<h3>端末をつないでいます</h3>${msg||`<p>${t?'最後に合わせたのは '+new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})+' です。':''}遊んだり解いたりすると、自動で合わせます。</p>`}<div class="row"><button id="syn" ${Y.busy&&Y.state==='run'?'disabled':''}>今すぐ合わせる</button><button id="sys">合言葉を見る</button><button id="syx">つなぐのをやめる</button></div><p id="syo" role="status"></p>`;
+  $('syn').onclick=()=>Y.run(true);$('sys').onclick=()=>{$('syo').innerHTML=`もう1台で入れる合言葉：<b>${Y.key()}</b>`};$('syx').onclick=()=>Y.leave();
+}
 
 /* ---- 遊ぶ ---- */
 let tm=0,hint=null,rto=0;
@@ -516,7 +535,7 @@ function boot(d){
   $('cch').onchange=e=>{S.coach=e.target.checked;save();draw()};$('fst').onchange=e=>{S.fast=e.target.checked;save()};
   $('stp').onchange=e=>{S.step=e.target.checked;save()};
   $('zero').onclick=()=>{S.hands=S.good=S.all=0;fresh()};
-  route();
+  syncOn();route();
   if(S.g&&S.g.v===2&&S.g.P?.length===S.n)try{loop()}catch(e){fresh()}else fresh(S.g?.P?.[0]?.net||0);
 }
 window.claude?.hot?.snapshot?.(()=>({...S,hist:A.data()}));

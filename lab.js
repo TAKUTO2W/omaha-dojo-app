@@ -15,6 +15,10 @@ const LAB = (kit => {
     if (!Array.isArray(H)) H = []; if (Array.isArray(more)) { const m = new Map(H.map(R => [R.id, R])); for (const R of more) if (!m.has(R.id) || R.x && !m.get(R.id).x) m.set(R.id, R); H = [...m.values()].sort((a, b) => a.id - b.id); }
     H = H.filter(R => R && R.d && R.a && R.s && R.n === R.s.length).slice(-MAX);
   }
+  function merge(more) { // ほかの端末の記録を足す。計算ずみの方を残す
+    const m = new Map(H.map(R => [R.id, R])); for (const R of more) { const o = m.get(R.id); if (!o) m.set(R.id, R); else if (R.x && !o.x) o.x = R.x; }
+    H = [...m.values()].filter(R => R.id > (S.cut || 0)).sort((a, b) => a.id - b.id).slice(-MAX); keep();
+  }
   function record(g, dec) { // 1回の対戦が終わるたびに呼ばれる
     if (!g.cards || !g.log.length || g.log.some(e => !e.k)) return;
     const mine = g.log.filter(e => !e.i).length; if (!mine) return;
@@ -89,7 +93,7 @@ const LAB = (kit => {
     list(); chartOn(T.cum); meter();
     $('lfl').querySelectorAll('button').forEach(b => b.onclick = () => { filter = b.dataset.k; shown = 15; $('lfl').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); list(); });
     if ($('lfix')) $('lfix').onclick = () => { location.hash = 'lab-fix'; };
-    let sure = 0; $('lclr').onclick = e => { if (!sure) { sure = 1; e.target.textContent = `本当に消す（${H.length}手・元に戻せません）`; e.target.classList.add('dng'); return; } halt(); H = []; keep(); summary(); };
+    let sure = 0; $('lclr').onclick = e => { if (!sure) { sure = 1; e.target.textContent = `本当に消す（${H.length}手・元に戻せません）`; e.target.classList.add('dng'); return; } halt(); H = []; S.cut = Date.now(); kit.save(); keep(); summary(); };
   }
   function list() {
     const A = H.filter(FIL[filter][1]).slice().reverse(), E = $('lls');
@@ -251,5 +255,5 @@ const LAB = (kit => {
     $('lab-t').innerHTML = Object.entries(TAB).map(([k, n]) => `<a href="#lab${k === 'back' ? '' : '-' + k}" ${k === v ? 'aria-current="page"' : ''}>${n}</a>`).join('');
     if (v !== 'back') halt(); if (v === 'back') { open ? detail() : summary(); background(); } else if (v === 'study') { study(); if (!zRes) calc(); } else if (v === 'range') range(); else train(h === 'lab-fix' ? 'fix' : mode);
   }
-  return { load, record, show, bind: s => { S = s; L(); }, last: () => { if (H.length) { open = H[H.length - 1].id; dec = -1; } }, top: () => { open = null; }, data: () => H.slice(-80), count: () => H.length };
+  return { load, record, show, bind: s => { S = s; L(); }, last: () => { if (H.length) { open = H[H.length - 1].id; dec = -1; } }, top: () => { open = null; }, data: () => H.slice(-80), all: () => H, merge, fresh: () => { if (view === 'back' && !open && !$('v-lab').hidden) { summary(); background(); } }, count: () => H.length };
 });
