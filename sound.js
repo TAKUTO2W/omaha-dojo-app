@@ -69,10 +69,11 @@ const SOUND = (() => {
   // delay=何秒後に鳴らすか
   function play(k, delay = 0, a) { if (on.se && C && C.state === 'running') FX.S[k](C.currentTime + .01 + delay, a); }
   // 声は3種類。端末に入っている日本語の声から合うものを選び、無ければ高さと速さで変える（ネットに送る声は使わない）
-  const KINDS = [[/haruka|kyoko|sayaka|nanami|female/i, 1, 1.15], [/ichiro|otoya|hattori|keita|male/i, .62, 1.05], [/ayumi|o-ren|mizuki|aoi|female/i, 1.5, 1.4]];
-  function pick() { const v = TTS.getVoices().filter(v => /^ja/i.test(v.lang) && v.localService), [re] = KINDS[on.vk]; const hit = v.find(x => re.test(x.name) && !(on.vk === 1 && /female/i.test(x.name))); voice = hit || v[0] || null; return voice && { v: voice, own: on.vk === 1 && !!hit }; }
+  const KINDS = [[/haruka|kyoko|sayaka|nanami|female/i, 1, 1.15], [/ichiro|otoya|hattori|keita|male/i, .62, 1.05], [/ayumi|o-ren|mizuki|aoi|female/i, 1.5, 1.4], [/sayaka|o-ren|kyoko|haruka|female/i, .82, .88]];
+  const SWEET = { 'フォールド': 'フォールド、しちゃう', 'コール': 'コール、してあげる', 'ベット': 'ねえ、ベット', 'レイズ': 'もっと、レイズ', 'オールイン': 'ぜんぶ、あげる。オールイン' }; // 色っぽい声だけ、言い方も変える
+  function pick() { const v = TTS.getVoices().filter(v => /^ja/i.test(v.lang) && v.localService), [re] = KINDS[on.vk]; let hit; for (const k of re.source.split('|')) if (hit = v.find(x => x.name.toLowerCase().includes(k) && !(on.vk === 1 && /female/i.test(x.name)))) break; /* 書いた順に探す */ voice = hit || v[0] || null; return voice && { v: voice, own: on.vk === 1 && !!hit }; }
   function say(t, who = 0) {
-    const p = on.vo && TTS && C && !document.hidden && pick(); if (!p) return; TTS.cancel(); const [, hi, sp] = KINDS[on.vk];
+    const p = on.vo && TTS && C && !document.hidden && pick(); if (!p) return; if (on.vk === 3) { if (t === 'フォールド' && TTS.speaking) return; t = SWEET[t] || t; } /* ゆっくり話すので、ほかの人の声を「降りる」で切らない */ TTS.cancel(); const [, hi, sp] = KINDS[on.vk];
     const u = new SpeechSynthesisUtterance(t); u.voice = p.v; u.lang = p.v.lang; u.rate = sp; u.pitch = (p.own ? .95 : hi) + [0, -.08, .1, -.12, .05, -.04, .08, .13][who % 8]; u.volume = .9; TTS.speak(u);
   }
   if (typeof document !== 'undefined') {
