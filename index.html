@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>オマハ道場</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b070c);--ink:light-dark(#22090f,#ffeef0);--soft:light-dark(#ffe3e6,#3a121b);--line:light-dark(#e9b9bf,#6b2a37);--mute:light-dark(#6d4048,#d9a9b1);--red:#b81f2e;--rail:#4b0c17;--felt:#b81f2e;--yel:#ffd23c;--ok:light-dark(#08713a,#6fe0a0);--ng:light-dark(#b0122a,#ff9aa6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip}
+body:has(#v-play:not([hidden])){background:var(--rail)}header{background:var(--bg)}
+h1,h2,h3{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;line-height:1.25;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}b{font-weight:900}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:2px solid var(--ink);background:var(--bg);border-radius:10px;padding:6px 16px;font-weight:700;cursor:pointer}
+button:hover{background:var(--soft)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #2f7bff;outline-offset:2px}
+.main,.main:hover{background:var(--yel);color:#22090f;border-color:var(--yel)}
+[hidden]{display:none!important}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header .in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;padding-block:10px}
+header h1{font-size:26px}
+header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 240px}
+nav{display:flex;gap:6px}nav a{display:grid;place-items:center;min-height:44px;padding:0 18px;border-radius:10px;color:inherit;text-decoration:none;font-weight:900}
+nav a[aria-current]{background:var(--red);color:#fff}
+/* カード */
+.cs{display:inline-flex;gap:4px;vertical-align:middle}
+.c{--w:44px;width:var(--w);height:calc(var(--w)*1.4);border-radius:calc(var(--w)*.13);background:#fff;border:1px solid #0003;display:inline-grid;place-content:center;justify-items:center;font:900 calc(var(--w)*.5)/1 "Zen Kaku Gothic New",Arial,sans-serif;flex:none;letter-spacing:-.05em}
+.c i{font-style:normal;font-size:calc(var(--w)*.5);line-height:1;font-family:Arial,"Segoe UI Symbol",sans-serif}
+.s0{color:#15171c}.s1{color:#d3122f}.s2{color:#1457d9}.s3{color:#0a7a3c}
+.back{background:repeating-linear-gradient(45deg,#1d2f7a 0 4px,#30479f 4px 8px);border:2px solid #fff}
+.use{outline:3px solid var(--yel);transform:translateY(-6px)}.dim{opacity:.45}
+.sm .c{--w:32px}.xs .c{--w:26px}.xs,.sm{gap:3px}
+/* 遊ぶ */
+#play{background:var(--rail);color:#fff}
+#play .in{display:grid;gap:14px 18px;padding-block:14px 28px;align-items:start}
+@media(min-width:1040px){#play .in{grid-template-columns:minmax(0,1fr) 350px}#coach{grid-row:1/3;grid-column:2}}
+.table{--w0:128px;--cy:252px;--ry:186px;position:relative;height:590px;font-variant-numeric:tabular-nums}
+.felt{position:absolute;inset:34px 34px 62px;border-radius:50%;background:radial-gradient(#c9293a,#a31a28);border:16px solid #2c060d;box-shadow:inset 0 0 0 3px #e8737e,0 0 0 3px #7a2634}
+.mid,.seat,.bet{position:absolute;transform:translate(-50%,-50%);left:calc(50% + var(--x,0)*(50% - var(--w0)/2));top:calc(var(--cy) + var(--y,0)*var(--ry))}
+.mid{display:grid;justify-items:center;gap:8px;margin-top:-14px}
+#pot{font-size:20px;font-weight:900;white-space:nowrap;text-align:center;line-height:1.3}#pot small{display:block;font-size:13px;font-weight:700}
+#board{display:flex;gap:clamp(3px,.6vw,6px)}#board .c,.slot{--w:clamp(28px,8.2vw,60px)}
+.slot{width:var(--w);height:calc(var(--w)*1.4);border:2px dashed #ffffff66;border-radius:8px}.if{opacity:.72;outline:2px dashed #fff;outline-offset:1px}
+.seat{width:var(--w0);display:grid;justify-items:center;text-align:center;line-height:1.25}
+.fan{display:flex}.fan .c{--w:36px;margin-left:calc(var(--w)*-.33);place-content:start;justify-items:center;padding:3px 0 0 3px;box-shadow:-2px 0 3px #0005}.fan .c:first-child{margin-left:0}.fan .back{padding:0}.fan .use{transform:translateY(-5px)}
+.plate{position:relative;width:100%;margin-top:-6px;background:#1d0509;color:#fff;border:2px solid #7a2634;border-radius:12px;padding:3px 4px 4px}
+.who{display:flex;justify-content:center;align-items:center;gap:5px;font-size:14px;white-space:nowrap}
+.ps{background:#8a2233;color:#fff;border-radius:6px;padding:1px 6px;font-size:13px;font-weight:900;line-height:1.35}.ps.BTN{background:#fff;color:#22090f}.ps.SB,.ps.BB{background:#2450c8}
+.st{display:flex;justify-content:center;align-items:flex-end;gap:6px;font-size:23px;font-weight:900;line-height:1.1}.st small{font-size:13px;font-weight:700;color:#ffc9cf}
+.pile{width:20px;height:calc(var(--k)*4px);border-radius:3px;background:repeating-linear-gradient(to top,#ffd23c 0 3px,#8a5a00 3px 4px);align-self:center;flex:none}
+.last{min-height:22px;margin-top:3px;font-size:14px;font-weight:900;border-radius:99px;padding:1px 10px;white-space:nowrap}.last:empty{visibility:hidden}.last.c1{background:#fff;color:#22090f}.last.c2{background:var(--yel);color:#22090f}.last.c0{background:#1d0509;color:#ffc9cf}
+.bet{background:#0006;border-radius:99px;padding:1px 10px 1px 6px;font-weight:900;display:flex;align-items:center;gap:5px}.bet::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--yel);border:3px dashed #8a5a00}
+.turn .plate{border-color:var(--yel);box-shadow:0 0 0 3px var(--yel)}.fold .fan{opacity:.3}.fold .plate{background:#3a151c;color:#e2bfc4}.over .fold .fan{opacity:1;filter:brightness(.72)}.over #me.fold .cs{opacity:.75}.win .plate{background:var(--yel);color:#22090f;border-color:#fff}.win .st small{color:#5b3a00}
+#me{width:min(100%,330px);top:auto;bottom:0;transform:translateX(-50%)}#me .c{--w:clamp(54px,8vw,70px)}#me .cs{gap:6px}#me .plate{width:auto;min-width:210px;display:flex;gap:14px;justify-content:center;align-items:center;margin-top:-4px;padding-inline:12px}#me .st{font-size:26px}#me.fold .cs{opacity:.5}
+@media(max-width:700px){.table{--w0:84px;--cy:268px;--ry:212px;height:596px;margin-inline:-6px;scroll-margin-top:6px}.felt{inset:36px 26px 60px;border-width:10px;border-radius:46%/40%}.bet{display:none}.fan .c{--w:27px;padding:2px 0 0 2px}.who{font-size:13px;gap:3px}.ps{padding:1px 4px}.st{font-size:20px;gap:4px}.pile{width:14px}.seat:not(#me) .st small{display:none}.last{font-size:13px;padding-inline:7px}#pot{font-size:18px}}
+#ord{margin-top:12px;font-size:14px}#ord p{margin:6px 0 0}#ord ol{display:flex;flex-wrap:wrap;gap:5px;list-style:none;margin:0;padding:0;align-items:center}#ord li{border:2px solid #7a2634;border-radius:8px;padding:2px 7px;font-weight:900;font-size:13px}#ord li.o{opacity:.4;text-decoration:line-through}#ord li.i{background:#fff;color:#22090f;border-color:#fff}#ord li.n{border-color:var(--yel);box-shadow:0 0 0 2px var(--yel)}#ord li:first-child{border:0;padding-left:0}
+#acts{min-height:118px;margin-top:10px;scroll-margin-top:8px}@media(max-width:1039px){#acts{min-height:58px}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#acts .big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#acts button,.set button{background:#fff;color:#22090f;border-color:#fff}#acts button:hover,.set button:hover{background:#ffd9dd}#acts button.main{background:var(--yel);border-color:var(--yel)}
+#acts .big button{min-height:58px;line-height:1.25;padding:4px}#acts small{display:block;font-size:13px;font-weight:500}
+#acts .row{margin-top:10px}#acts input{flex:1 1 140px;height:44px;accent-color:var(--yel)}
+.set{font-size:14px}.set label{display:flex;align-items:center;gap:6px;min-height:44px}.set input{width:20px;height:20px;accent-color:var(--yel)}.set select{font-size:16px;min-height:44px;background:#fff;color:#22090f;border:0;border-radius:10px;padding:0 8px}
+#coach{background:var(--bg);color:var(--ink);border-radius:18px;padding:18px;align-self:start}
+#coach h2{font-size:20px;margin-bottom:8px}#coach p{font-size:15px;margin-bottom:.6em}
+.bar{position:relative;height:26px;background:var(--soft);border-radius:6px;margin:4px 0 2px}.bar>i{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:6px}.bar>u{position:absolute;top:-5px;bottom:-5px;width:4px;background:var(--ink);margin-left:-2px}
+.cap{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.tip{background:var(--yel);color:#22090f;border-radius:10px;padding:10px 12px;font-weight:700}
+.j{border-top:1px solid var(--line);padding:12px 0 4px}.j h3{font-size:17px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-bottom:6px}.j:first-child{border:0;padding-top:0}
+.v{border-radius:8px;padding:3px 10px;font-size:16px;color:#fff;background:#08713a}.v.v1{background:var(--yel);color:#22090f}.v.v0{background:#b0122a}
+.note{font-size:13px!important;color:var(--mute)}
+.hand{border-top:1px solid var(--line);padding:12px 0 6px}.hand .cs{margin-top:8px}
+.ok{color:var(--ok);font-weight:900}.ng{color:var(--ng);font-weight:900}
+details summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:700}
+ul{margin:0;padding-left:1.2em}
+/* クイズ */
+#quiz .in{padding-block:24px 56px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}.chips button{border-width:1px;border-color:var(--line);padding:6px 12px;font-size:15px}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#card{display:grid;gap:20px;background:var(--felt);color:#fff;border-radius:28px;padding:clamp(16px,3vw,36px)}
+@media(min-width:900px){#card{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+#card h2{font-size:clamp(22px,3vw,30px);margin-bottom:16px}
+.lay{margin-bottom:16px}.lay>span{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
+.lay .c{--w:clamp(42px,8vw,58px)}
+.ch{display:grid;gap:10px;align-content:start}.ch button{background:#fff;color:#22090f;border-color:#fff;text-align:left;min-height:54px;font-size:17px}.ch button:hover:enabled{background:#ffd9dd}.ch button:disabled{opacity:1}.ch .good,.ch .good:disabled{background:var(--yel);border-color:var(--yel)}.ch .bad:disabled{background:#4b0c17;color:#fff;border-color:#4b0c17}.ch .off:disabled{opacity:.6}
+.ex{background:var(--bg);color:var(--ink);border-radius:16px;padding:16px}.ex .cs{margin:8px 0}
+.dots{display:flex;gap:5px;margin-bottom:14px}.dots i{flex:1;height:10px;border-radius:5px;background:var(--soft)}.dots .g{background:var(--yel)}.dots .b{background:var(--red)}.dots .n{background:var(--mute)}
+.num{font-family:"Dela Gothic One",sans-serif;font-size:44px;line-height:1.1}
+.stat{display:grid;grid-template-columns:9em minmax(0,1fr) 6.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}.stat .bar{height:18px;margin:0}.stat span:last-child{text-align:right}
+#cats h3,.fact h3{font-family:inherit;font-weight:900;font-size:15px;margin-top:14px}.fact h3{margin:0 0 6px}.ch .ex .main,.ch .ex .main:hover:enabled{background:var(--yel);border-color:var(--yel)}#cats .chips{margin:8px 0}#cats{margin-bottom:18px}
+.sit{margin:0 0 16px;padding-left:1.2em}.sit b{color:var(--yel)}.tag{display:inline-block;background:#0004;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;margin:0 6px 10px 0}
+.tag.new{background:var(--yel);color:#22090f}#card details{margin-top:4px}.ex ul{margin-bottom:12px}.ex .tip{margin:12px 0}.ex .fact{border-top:1px solid var(--line);padding-top:10px;margin-top:12px;font-size:15px}.ex .fact p{margin-bottom:.5em}
+.miss{border-top:1px solid var(--line);padding:12px 0}.miss p{margin:6px 0 0}
+/* 分析 */
+#lab{--cf:light-dark(#2b6fc4,#5a9bea);--cc:light-dark(#dba100,#c79200);--b1:light-dark(#ea7580,#8f3541);--b2:light-dark(#d2354a,#b8404d);--b3:light-dark(#a31526,#ec6a7a);--b4:light-dark(#6d0a18,#ffb0b9);scroll-margin-top:8px}
+#lab>.in{padding-block:20px 56px}#lab h3{font-family:inherit;font-weight:900;font-size:18px;margin:0 0 8px}#lab-t{flex-wrap:wrap;margin:12px 0 18px;border-bottom:2px solid var(--line)}#lab-t a{border-radius:10px 10px 0 0;padding:0 16px}#lab-t a[aria-current]{background:var(--ink);color:var(--bg)}
+.lab2{display:grid;gap:26px 34px;margin:0 0 28px}@media(min-width:900px){.lab2{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.btn{display:inline-grid;place-items:center;min-height:44px;padding:6px 18px;border-radius:10px;font-weight:700;text-decoration:none}.empty{background:var(--soft);border-radius:18px;padding:24px;max-width:40em}.dng{border-color:var(--ng);color:var(--ng)}
+.lmeter{margin:12px 0;background:var(--soft);border-radius:10px;padding:8px 14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:15px}.lmeter progress{flex:1 1 120px}progress{accent-color:var(--red);height:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px;margin:0 0 14px}.tiles div{border-top:3px solid var(--ink);padding-top:8px}.tiles span{font-size:14px;font-weight:700}.tiles b{display:block;font-size:30px;line-height:1.2;font-variant-numeric:tabular-nums}.tiles small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.cht{margin:0}.cht figcaption{font-weight:900;font-size:18px;margin-bottom:6px}.cht svg{width:100%;height:auto;display:block;touch-action:pan-y}.cht path{fill:none;stroke:var(--b2);stroke-width:2;stroke-linejoin:round}.cht circle{fill:var(--b2);stroke:var(--bg);stroke-width:2}.cht text{font-size:14px;fill:var(--mute)}.cht .gr{stroke:var(--line);opacity:.5}.cht .zr{stroke:var(--mute)}.cht .cx{stroke:var(--mute);stroke-dasharray:3 3}.cht output{font-weight:700;font-size:15px}
+.leak{border-top:1px solid var(--line);padding:10px 0 2px}.leak h4{margin:0;font-size:16px}.leak small{font-weight:500;color:var(--mute);margin-left:8px}.leak p{font-size:15px;margin:2px 0 8px}
+.scr{overflow-x:auto}.tb,.acts,.rg,.nx{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}.tb th,.tb td,.acts th,.acts td{border-top:1px solid var(--line);padding:7px 8px 7px 0;text-align:left}.tb td,.tb thead th:not(:first-child){text-align:right}.tb thead th,.acts thead th{border:0;font-size:13px;color:var(--mute)}.tb small{font-weight:500;color:var(--mute);margin-left:8px}
+.g{display:inline-block;border-radius:8px;padding:1px 9px;font-size:14px;font-weight:900;border:2px solid var(--line);white-space:nowrap}.g4{background:#08713a;border-color:#08713a;color:#fff}.g3{border-color:var(--ok);color:var(--ok)}.g2{background:var(--yel);border-color:var(--yel);color:#22090f}.g1{border-color:var(--ng);color:var(--ng)}.g0{background:#b0122a;border-color:#b0122a;color:#fff}
+.hrow{display:grid;grid-template-columns:auto 146px minmax(0,1fr) 4em 6.4em;gap:6px 16px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:9px 6px}.hrow small{display:block;font-weight:500;font-size:13px;color:var(--mute)}.hrow>b{text-align:right}.hrow .g{justify-self:start}.hrow .bd{min-height:37px;align-items:center}
+.steps{display:flex;gap:8px;overflow-x:auto;padding:14px 3px}.steps button{flex:none;display:grid;gap:3px;justify-items:start;text-align:left;font-size:13px;line-height:1.3;border-width:1px;border-color:var(--line)}.steps b{font-size:16px}.steps [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-2px}
+.dt .res h3{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{background:var(--felt);color:#fff;border-radius:20px;padding:16px 18px}.sp .lay .c{--w:clamp(38px,7vw,50px)}.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px 14px;margin:0 0 12px}.kv dt{font-size:13px;font-weight:500}.kv dd{font-size:21px;font-weight:900;line-height:1.2}
+.fl{list-style:none;margin:0;padding:0;font-size:14px}.fl li{display:flex;flex-wrap:wrap;gap:4px 6px;padding:6px 0;border-top:1px solid #ffffff40}.fl b{flex:0 0 5.6em}.fl span{background:#0003;border-radius:6px;padding:0 7px}.fl .i{background:#fff;color:#22090f;font-weight:700}
+.acts th[scope=row]{white-space:nowrap}.acts th i,.lgd i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-1px}.acts th small{background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 6px;margin-left:7px}.acts .me{background:var(--soft)}.acts td:nth-child(2){width:36%}.fq{height:12px;border-radius:4px;overflow:hidden;display:inline-block;width:calc(100% - 3.4em);vertical-align:middle;margin-right:8px}.fq i{display:block;height:100%;border-radius:0 4px 4px 0}
+.af{background:var(--cf)}.ac{background:var(--cc)}.ab1{background:var(--b1)}.ab2{background:var(--b2)}.ab3{background:var(--b3)}.ab4{background:var(--b4)}
+.mix{display:flex;gap:2px;height:26px;border-radius:6px;overflow:hidden}.mix i{font:700 13px/26px "Zen Kaku Gothic New",sans-serif;text-align:center;color:#fff;min-width:2px;overflow:hidden}.mix .ac{color:#22090f}.mix .ab1{color:light-dark(#22090f,#fff)}.mix .af,.mix .ab3,.mix .ab4{color:light-dark(#fff,#22090f)}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:0 0 8px}.kinds>div{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:10px;align-items:center;padding:5px 6px;font-size:14px;line-height:1.3}.kinds .me{background:var(--soft);border-radius:8px}.kinds small{display:block;color:var(--mute)}
+#lab .stat{grid-template-columns:11em minmax(0,1fr) 7em}.lim{margin-top:18px;font-size:15px;max-width:46em}.zs{display:grid;gap:10px}.slotb,.slotb:hover{background:none;border:2px solid #ffffff55;color:#fff;text-align:left;display:grid;gap:8px;padding:10px 12px}.slotb[aria-pressed=true]{border-color:var(--yel);box-shadow:0 0 0 2px var(--yel)}.slotb .c,.slotb .slot{--w:clamp(38px,7vw,48px)}.slotb .slot{display:inline-block}.zin .note{margin:10px 0}
+.deck{display:grid;gap:4px}.deck div{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}.deck button{min-height:44px;padding:0;border:0;border-radius:6px;background:#fff;font-size:15px;line-height:1.05;font-weight:900}.deck i{display:block;font-style:normal;font-size:13px}.deck [aria-pressed=true]{background:var(--yel);outline:3px solid #22090f;outline-offset:-3px}
+.form{display:grid;gap:12px}.form label{display:grid;grid-template-columns:minmax(0,1fr) 11.5em;gap:12px;align-items:center;font-weight:700;font-size:15px}.form input,.form select,#t-q{min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;width:100%}#t-q{width:8em;text-transform:uppercase}.form .main{font-size:18px;min-height:54px}.form p{margin:0;color:var(--ng);font-weight:700}#zout{margin-top:26px}
+.nx{table-layout:fixed;min-width:560px;border-collapse:separate;border-spacing:2px;text-align:center;font-size:14px}.nx td{height:34px;border-radius:5px;background:color-mix(in srgb,var(--h,transparent) var(--q,0%),light-dark(#f1eeee,#33262a))}.nx .u{--h:var(--cf)}.nx .d{--h:light-dark(#e0505f,#c8404f)}.nx .no,.nx thead td{background:none;color:var(--mute)}.nx .s0{color:var(--ink)}
+.rg{min-width:640px;table-layout:fixed;margin-top:14px}.rg th{text-align:left;font-size:14px;padding:6px 8px 6px 0;border-top:1px solid var(--line)}.rg thead th{border:0}.rg td{padding:4px;border-top:1px solid var(--line)}.rg th:first-child{width:12.5em}.rg button{width:100%;min-height:48px;border:0;background:none;padding:4px 6px;text-align:left;border-radius:8px}.rg button:hover{background:var(--soft)}.rg button[aria-pressed=true]{outline:3px solid var(--ink)}.rg .mix{height:10px;border-radius:4px}
+.hl{display:grid;grid-template-columns:auto 5.4em 7em minmax(0,1fr);gap:4px 14px;align-items:center;border-top:1px solid var(--line);padding:7px 0;font-size:15px}.hl .lgd{margin:0}.hl small{color:var(--mute)}#lab .chips{margin:8px 0 12px}
+.trc{max-width:none;margin:0 0 22px}.big3{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;max-width:560px}.ch2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.big3 button,.ch2 button{min-height:54px;font-size:17px}.trc .good:disabled{opacity:1;background:var(--yel);border-color:var(--yel);color:#22090f}.trc .bad:disabled{opacity:1;background:#b0122a;border-color:#b0122a;color:#fff}#tra{margin-top:14px}
+@media(max-width:700px){.hrow{grid-template-columns:auto minmax(0,1fr) auto}.hrow .bd{grid-row:2;grid-column:1}.hrow .g{grid-row:2;grid-column:2/4;justify-self:end}.hl{grid-template-columns:auto minmax(0,1fr) auto}.hl small{grid-column:1/-1}.form label{grid-template-columns:minmax(0,1fr) 9.5em}.kinds>div{grid-template-columns:8.6em minmax(0,1fr)}#lab-t a{padding:0 10px;font-size:15px}.acts td:nth-child(2){width:30%}.acts{font-size:14px}}
+/* 学ぶ */
+.toc{display:flex;gap:6px;overflow-x:auto;padding-block:12px}.toc a{flex:none;color:inherit;padding:9px 12px;font-weight:700;font-size:15px}
+.les{padding-block:clamp(30px,4vw,56px)}.les:nth-of-type(odd){background:var(--soft)}
+.les h2{font-size:clamp(26px,3.6vw,38px);margin-bottom:14px}.les h3{font-size:19px;margin:0 0 6px}.les p{max-width:42em}
+.two{display:grid;gap:28px}@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}}
+.feltbox{background:var(--felt);color:#fff;border-radius:24px;padding:clamp(16px,2.6vw,28px)}
+.pick button{padding:0;border:0;background:none;min-height:0;border-radius:8px}.pick button[aria-pressed=true] .c{outline:4px solid var(--yel);transform:translateY(-6px)}.pick .c{--w:clamp(46px,8vw,60px)}
+.six{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px}.six div{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.35}
+.hb{display:grid;grid-template-columns:128px minmax(0,1fr) 3em;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.hb p{grid-column:1/-1;margin:0;font-size:15px}.hb .bar{height:22px;margin:0}.hb b{text-align:right}
+.stack{display:flex;height:58px;border-radius:8px;overflow:hidden;margin:12px 0;color:#22090f;font-weight:700;font-size:13px;line-height:1.25;text-align:center}.stack div{display:grid;place-content:center;overflow:hidden}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 4em;gap:0 10px;margin-bottom:6px;font-weight:700}.fld input{grid-column:1/-1;width:100%;height:40px;accent-color:var(--yel)}.fld output{text-align:right}
+.cases{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}.cases p{font-size:15px;margin-top:8px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px 28px;margin:0}dt{font-weight:900}dd{margin:0;font-size:15px}
+@media(max-width:600px){header h1{font-size:22px}nav{width:100%}nav a{flex:1;padding:0 6px}header p{flex-basis:100%;order:3}.stat{grid-template-columns:7em minmax(0,1fr) 5.6em}}
+@media(prefers-reduced-motion:no-preference){.c{transition:transform .15s}}
+</style><meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#fff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#1b070c" media="(prefers-color-scheme:dark)">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="オマハ道場">
+<style>button,a,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}</style>
+</head><body>
+<header><div class="in"><h1>オマハ道場</h1><p>手札4枚から<b>必ず2枚</b>、場から<b>必ず3枚</b>。これがポットリミットオマハ（PLO）です。</p>
+<nav aria-label="メニュー"><a href="#play">遊ぶ</a><a href="#quiz">クイズ</a><a href="#lab">分析</a><a href="#learn">学ぶ</a></nav></div></header>
+
+<main>
+<section id="v-play"><div id="play"><div class="in">
+ <div><div class="table" id="table"><div class="felt"></div><div class="mid"><div id="pot"></div><div id="board"></div></div><div id="seats"></div></div>
+  <div id="acts" aria-live="polite"></div><div id="ord"></div></div>
+ <aside id="coach" aria-label="コーチと判定" aria-live="polite"></aside>
+ <div class="row set"><label>人数 <select id="nsel"><option value="2">2人</option><option value="4">4人</option><option value="6">6人</option><option value="8">8人</option></select></label><label><input type="checkbox" id="stp">1手ごとに止めて解説</label><label><input type="checkbox" id="cch">打つ前にヒント</label><label><input type="checkbox" id="fst">CPUを速く</label><span id="net"></span><button id="zero">成績をリセット</button></div>
+</div></div></section>
+
+<section id="v-quiz" hidden><div id="quiz"><div class="in"><h2>クイズ</h2><div id="cats"></div><div id="qz"></div></div></div></section>
+
+<section id="v-lab" hidden><div id="lab"><div class="in"><h2>分析</h2><nav id="lab-t" aria-label="分析の種類"></nav><div id="lab-b"></div></div></div></section>
+
+<section id="v-learn" hidden>
+<div class="in"><div class="toc"><a href="#two-three">2枚と3枚</a><a href="#pot-limit">賭けの上限</a><a href="#start-hands">最初の4枚</a><a href="#nuts">ナッツ</a><a href="#wrap">ラップ</a><a href="#habits">上達のコツ</a><a href="#words">用語</a></div></div>
+<section class="les" id="two-three"><div class="in two"><div><h2>手札から2枚、場から3枚</h2>
+<p>テキサスホールデムは7枚から好きな5枚を選びます。オマハは違います。<b>手札は必ず2枚だけ</b>使います。1枚でも、3枚でもいけません。</p>
+<p>場にスペードが4枚あっても、手札のスペードが1枚ならフラッシュになりません。最初にいちばん間違えやすいところです。</p>
+<p>手札4枚から2枚を選ぶ組み合わせは6通り。オマハは「2枚の手札を6組持っている」ゲームと考えると分かりやすくなります。</p></div>
+<div class="feltbox"><h3>手札を2枚、場を3枚タップ</h3><div class="pick" id="pk"></div><p id="pkr" role="status"></p><div class="row"><button id="pkb">いちばん強い5枚を見る</button><button id="pkn">別のカードを配る</button></div></div>
+<div style="grid-column:1/-1"><h3>この手札の6組</h3><div class="six" id="six"></div></div></div></section>
+<section class="les" id="pot-limit"><div class="in two"><div><h2>賭けられるのはポットの額まで</h2>
+<p>ポットは、真ん中に集まったチップの合計です。ポットリミットでは、一度に上乗せできる額が「ポットと同じ額」までと決まっています。</p>
+<p>相手が賭けた後は、<b>まず自分がコールしたことにして</b>、その時のポットの額を上乗せできます。</p>
+<p>最初のラウンドも同じです。1と2の参加料が出ている場面で最初の人が上げられる上限は、2＋（3＋2）＝<b>7</b>です。</p></div>
+<div class="feltbox"><div class="fld"><label for="pp">相手が賭ける前のポット</label><output id="ppo"></output><input type="range" id="pp" min="10" max="300" step="10" value="100"></div><div class="fld"><label for="pb">相手が賭けた額</label><output id="pbo"></output><input type="range" id="pb" min="10" max="300" step="10" value="50"></div><div class="stack" id="pst"></div><p id="pout" role="status"></p></div></div></section>
+<section class="les" id="start-hands"><div class="in"><h2>4枚が助け合う手札が強い</h2>
+<p>4枚が「数字のつながり」と「同じマーク」で結びついているほど、6組のどれもが働きます。1枚だけ浮いた手札は、実質3枚で戦うのと同じです。</p>
+<p>棒は、4人で最後まで見たときの勝率です（相手の手札はランダム、各3万回の計算）。黒い線は平均の25%。</p><div id="hands"></div>
+<div class="feltbox" style="margin-top:26px"><h3>手札どうしを戦わせる</h3><p>2つ選ぶと、その場で4,000回配って勝率を比べます。</p><div class="row"><select id="va" aria-label="手札A"></select><select id="vb" aria-label="手札B"></select></div><div id="vr" style="margin-top:14px"></div></div></div></section>
+<section class="les" id="nuts"><div class="in"><h2>「強い役」より「負けない役」</h2>
+<p>その場で作れるいちばん強い役を<b>ナッツ</b>と呼びます。オマハは全員が6組ずつ持っているので、ホールデムなら勝てる役でもよく負けます。</p>
+<p>数字は、相手3人のうち誰かに負けている割合です（相手の手札はランダム、各4万回の計算）。実際の相手は強い手で残るので、負ける割合はさらに上がります。</p><div class="cases" id="cases"></div></div></section>
+<section class="les" id="wrap"><div class="in two"><div><h2>待ちが20枚になる「ラップ」</h2>
+<p>場の2枚を手札の数字で包むように持つと、ストレートを完成させるカード（アウツ）が一気に増えます。これがラップです。</p>
+<p>ホールデムのストレート待ちは多くて8枚。オマハでは13枚、17枚、20枚の待ちができます。20枚あれば、残り2枚でおよそ7割完成します。</p>
+<p>ただし、完成しても一番上のストレートでなければ負けることがあります。枚数だけでなく「ナッツになる枚数」も見ます。</p></div>
+<div class="feltbox"><div class="row" id="wsel"></div><div id="wout" style="margin-top:16px"></div></div></div></section>
+<section class="les" id="habits"><div class="in"><h2>上達のコツ</h2><div class="cases">
+<div><h3>後から動ける席で多く遊ぶ</h3><p>ディーラーボタン（D）の席は、最初のラウンド以外は最後に動けます。相手の動きを見てから決められるので、同じ手札でも有利です。</p></div>
+<div><h3>Aのペアだけで突っ走らない</h3><p>最初の時点ではA・Aが最強の核です。それでも場が開いた後のワンペアは、オマハではすぐに追い越されます。</p></div>
+<div><h3>必要な勝率を先に計算する</h3><p>コール額 ÷（ポット＋コール額）。ポットと同じ額を賭けられたら33%、半分なら25%の勝率が要ります。</p></div>
+<div><h3>場がペアになったら立ち止まる</h3><p>フルハウスが作れる場です。ストレートやフラッシュは、大きく賭けられたら負けを疑います。</p></div>
+<div><h3>逆転の道も持って戦う</h3><p>今の役に加えて「もっと強くなる待ち」があると、同じ役の相手に一方的に勝てます。これをフリーロールと呼びます。</p></div>
+<div><h3>ブロッカーに気づく</h3><p>ハートが3枚の場で自分がA♥を持っていれば、相手は最強のフラッシュを持てません。相手の役を消すカードです。</p></div></div></div></section>
+<section class="les" id="words"><div class="in"><h2>用語</h2><dl id="dl"></dl></div></section>
+</section>
+</main>
+<script src="hands.js"></script><script src="engine.js"></script><script src="coach.js"></script><script src="scenes.js"></script><script src="solver.js"></script><script src="review.js"></script><script src="lab.js"></script>
+<script>{
+const X=PLO,K=COACH,D=DRILL,$=i=>document.getElementById(i),pr=X.parse,pct=K.pct,R=n=>Math.random()*n|0,pickOf=a=>a[R(a.length)];
+const SN=['スペード','ハート','ダイヤ','クラブ'],ST=K.ST;
+const one=(c,k='')=>`<span class="c s${c&3} ${k}" role="img" aria-label="${SN[c&3]}の${X.RANK[c>>2]}">${X.RANK[c>>2]}<i>${X.SUIT[c&3]}\uFE0E</i></span>`;
+const cs=(a,k='',use)=>`<span class="cs ${k}">${a.map(c=>one(c,use?(use.includes(c)?'use':'dim'):'')).join('')}</span>`;
+const txt=c=>X.SUIT[c&3]+'\uFE0E'+X.RANK[c>>2];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---- 保存 ---- */
+const KEY='omaha-dojo-v1';
+const CPU=[{name:'ケン',tight:.8,aggr:.35,say:'堅い'},{name:'ミナ',tight:.15,aggr:.3,say:'よく参加'},{name:'ゴウ',tight:.35,aggr:.9,say:'強気'},{name:'サチ',tight:.5,aggr:.55,say:'バランス'},{name:'リク',tight:.3,aggr:.6,say:'勝負好き'},{name:'ハル',tight:.65,aggr:.75,say:'慎重で強気'},{name:'ユイ',tight:.2,aggr:.5,say:'広く参加'}];
+let S={n:4,coach:true,fast:false,step:true,wait:false,g:null,dec:[],hands:0,good:0,all:0,q:{},best:0,cat:'scene',d:{},rec:[]};
+const A=LAB({X,K,$,one,cs,txt,pct,SN,CPU,save:()=>save()}); // 分析ページ（lab.js）
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---- 遊ぶ ---- */
+let tm=0,hint=null,rto=0;
+function fresh(net=0){S.g=X.create(S.n,CPU.slice(0,S.n-1));S.g.P[0].net=net;deal()}
+function deal(){clearTimeout(tm);S.dec=[];S.wait=false;hint=null;X.start(S.g);loop()}
+function tick(){const g=S.g;if(g.pend){X.advance(g);if(g.over){S.hands++;A.record(g,S.dec)}}else{const[a,b]=X.decide(g);X.act(g,a,b)}}
+function loop(){
+  clearTimeout(tm);const g=S.g;hint=null;
+  if(!S.wait&&g.toAct===0&&!g.over){hint=K.think(g);rto=g.st?hint.L.half:hint.L.max}
+  draw();save();
+  if(S.wait||g.over||g.toAct===0)return;
+  tm=setTimeout(()=>{tick();loop()},S.fast||g.P[0].folded&&g.pend!=='end'?220:g.pend?800:g.P.length>4?600:850);
+}
+const narrow=()=>innerWidth<1040,go2=(id)=>{if(narrow())$(id).scrollIntoView({block:'start'})};
+function go(t){
+  if(!hint)return;const g=S.g,j=K.judge(g,hint,t,rto);j.real=K.real(g);j.n=X.live(g).length-1;
+  X.act(g,t,rto);j.a=g.P[0].last;S.dec.push(j);S.all++;if(j.v===2)S.good++;
+  S.wait=S.step;loop();if(S.wait)go2('acts');
+}
+function next(){S.wait=false;loop();go2('table')}
+function skip(){clearTimeout(tm);S.wait=false;while(!S.g.over)tick();loop();go2('table')}
+const GAP={2:180,4:90,6:66,8:56},xy=(i,n)=>{const a=(i?90+GAP[n]+(n>2?(i-1)*(360-2*GAP[n])/(n-2):0):90)*Math.PI/180;return '--x:'+Math.cos(a).toFixed(3)+';--y:'+Math.sin(a).toFixed(3)};
+function seat(i,use){
+  const g=S.g,p=g.P[i],r=g.result,w=r&&r.won[i]>0,ps=X.pos(g,i),me=!i,k=Math.max(1,Math.min(6,Math.ceil(p.stack/70)));
+  const t=w?(r.gain[i]>0?'＋':'')+r.gain[i]:p.folded?'降りた':p.last,tc=w||/レイズ|ベット/.test(t)?'c2':p.folded?'c0':'c1';
+  const cards=me?'<span class="cs">'+p.hole.map(c=>one(c,use.includes(c)?'use':'')).join('')+'</span>':'<span class="fan">'+(r?p.hole.map(c=>one(c,use.includes(c)?'use':'')).join(''):'<span class="c back"></span>'.repeat(4))+'</span>';
+  return '<div class="seat '+(g.toAct===i&&!S.wait?'turn ':'')+(p.folded?'fold ':'')+(w?'win':'')+'" '+(me?'id="me"':'style="'+xy(i,g.P.length)+'"')+'>'+cards+'<div class="plate"><div class="who"><span class="ps '+ps+'" title="'+K.seat(g,i)[0]+'">'+ps+'</span><b>'+p.name+'</b></div><div class="st"><i class="pile" style="--k:'+(p.stack?k:0)+'"></i>'+p.stack+'<small>'+Math.round(p.stack/X.BB)+'BB</small></div></div><span class="last '+tc+'">'+t+'</span></div>'+(p.bet&&!r?'<span class="bet" style="'+xy(i,g.P.length).replace(/(x|y):(-?[\d.]+)/g,(_,k,v)=>k+':'+(v*(k==='x'?.665:me?.6:.58)).toFixed(3))+'">'+p.bet+'</span>':'');
+}
+function draw(){
+  const g=S.g,r=g.result,me=g.P[0];let bst=null,use=[],bu=[];
+  if(r){const w=r.won.findIndex(x=>x>0),h=r.hands[w];use=h.hole;bu=h.board}
+  else if(g.board.length>=3&&!me.folded){bst=X.best(me.hole,g.board);if(S.coach){use=bst.hole;bu=bst.board}}
+  const end=g.endAt>=0,P=r?r.pot:X.pot(g);
+  $('table').className='table'+(r?' over':'');
+  $('seats').innerHTML=g.P.map((_,i)=>seat(i,use)).join('');
+  $('pot').innerHTML='ポット '+P+'<small>'+(end?(g.endAt<5?'点線は「もしも」のカード':'全員降りました'):ST[g.st])+'</small>';
+  $('board').innerHTML=g.board.map((c,i)=>one(c,(bu.includes(c)?'use ':'')+(end&&i>=g.endAt?'if':''))).join('')+'<span class="slot"></span>'.repeat(5-g.board.length);
+  const o=X.order(g),mine=X.pos(g,0),at=o.filter(i=>!g.P[i].folded),inf=K.seat(g,0);
+  $('ord').innerHTML='<ol><li>動く順</li>'+o.map(i=>'<li class="'+(g.P[i].folded?'o ':'')+(i?'':'i ')+(g.toAct===i&&!S.wait?'n':'')+'">'+X.pos(g,i)+(i?'':' あなた')+'</li>').join('')+'</ol><p><b>'+mine+'（'+inf[0]+'）</b>　'+inf[1]+(me.folded||r?'':'今は残り'+at.length+'人中'+(at.indexOf(0)+1)+'番目。')+'</p>';
+  $('net').textContent=S.hands+'手　収支 '+(me.net>0?'＋':'')+me.net+(S.all?'　良い判断 '+pct(S.good/S.all):'');
+  acts();coach(bst);
+}
+function acts(){
+  const g=S.g,A=$('acts'),big='style="width:100%;min-height:58px;font-size:18px"';
+  if(g.over&&!S.wait){A.innerHTML='<button class="main" id="nx" '+big+'>次の手を配る</button>';$('nx').onclick=()=>{deal();go2('table')};return}
+  const sk=g.P[0].folded&&!g.over?'<button id="sk">結果までとばす</button>':'',bind=()=>{if(sk)$('sk').onclick=skip};
+  if(S.wait){A.innerHTML='<button class="main" id="nx" '+big+'>解説を読んだら、続ける</button>'+(sk?'<div class="row">'+sk+'</div>':'');$('nx').onclick=next;bind();return}
+  if(g.toAct!==0){A.innerHTML='<div class="row"><p style="margin:0;flex:1">'+(g.pend==='end'?'1人を残して全員が降りました。残りの場も開いて、手札を見せ合います。':g.pend?(g.st===3?'ショーダウンです。':'次のカードを開きます。'):g.P[g.toAct].name+'が考えています。')+'</p>'+sk+'</div>';bind();return}
+  const L=hint.L,bet=g.cur?'レイズ':'ベット';
+  A.innerHTML='<div class="big"><button id="af" '+(L.call?'':'disabled')+'>フォールド<small>降りる</small></button><button id="ac">'+(L.call?'コール '+L.call:'チェック')+'<small>'+(L.call?'同じ額を出す':'賭けずに回す')+'</small></button><button id="ar" class="main" '+(L.canRaise?'':'disabled')+'></button></div>'+(L.canRaise?'<div class="row"><button id="b0">最小 '+L.min+'</button><button id="b1">半分 '+L.half+'</button><button id="b2">上限 '+L.max+'</button><input type="range" id="rg" aria-label="賭ける額" min="'+L.min+'" max="'+L.max+'" value="'+rto+'"></div>':'');
+  const lab=()=>{$('ar').innerHTML=L.canRaise?bet+' '+rto+'<small>'+(rto===L.potTo?'ポットの上限':rto===L.max?'持ち分すべて':g.cur?'まで上げる':'この額を賭ける')+'</small>':bet+'<small>今はできません</small>'};lab();
+  $('af').onclick=()=>go('fold');$('ac').onclick=()=>go('call');$('ar').onclick=()=>go('raise');
+  if(L.canRaise){const s=v=>{rto=v;$('rg').value=v;lab()};$('b0').onclick=()=>s(L.min);$('b1').onclick=()=>s(L.half);$('b2').onclick=()=>s(L.max);$('rg').oninput=e=>{rto=+e.target.value;lab()}}
+}
+const VN=['見直し','まずまず','良い'];
+const card=(d,over)=>'<div class="j"><h3><span class="v v'+d.v+'">'+VN[d.v]+'</span>'+ST[d.st]+'：'+d.a+'</h3>'+d.w.map(x=>'<p>'+x+'</p>').join('')+(d.better?'<p class="tip">別の手：'+d.better+'</p>':'')+(over?'<p><b>答え合わせ</b>　この時の相手'+d.n+'人の本当の手札で計算すると、勝率は<b>'+pct(d.real)+'</b>でした。</p>':'')+'</div>';
+const LIM='<p class="note">判定はこのアプリの計算による目安です。相手の手札は見ずに、打った時点で分かることだけで決めています。</p>';
+function flow(){const g=S.g;return g.log.length?'<details><summary>この手の流れ</summary>'+ST.map((s,k)=>{const l=g.log.filter(x=>x.st===k);return l.length?'<p><b>'+s+'</b>　'+l.map(x=>X.pos(g,x.i)+' '+g.P[x.i].name+'「'+x.t+'」').join('、')+'</p>':''}).join('')+'</details>':''}
+function coach(bst){
+  const g=S.g,C=$('coach'),me=g.P[0],r=g.result,D=S.dec,lastD=D[D.length-1];let h='';
+  if(S.wait&&lastD){C.innerHTML=card(lastD)+LIM+flow();return}
+  if(r){
+    const all=g.P.map((_,i)=>i).sort((a,b)=>r.hands[b].s-r.hands[a].s),w=r.won.findIndex(x=>x>0),t=all[0];
+    h='<h2>'+(r.gain[0]>0?'勝ちました':!me.folded&&r.won[0]?'分け合いました':me.folded?'この手の結果':r.gain[0]<0?'負けました':'引き分けです')+'</h2>';
+    if(!r.show)h+='<p>'+g.P[w].name+'以外の全員が降りたので、ポットは'+g.P[w].name+'のものです。</p>';
+    if(r.hands[t].s>r.hands[w].s&&g.P[t].folded)h+='<p>一番強い役になったのは、途中で降りた'+g.P[t].name+'でした。</p>';
+    h+='<p>'+K.wrapUp(g,D)+'</p>';
+    if(D.length)h+=(g.cards?'<p><button id="dig">この手をくわしく分析する</button></p>':'')+D.map(d=>card(d,1)).join('')+LIM;
+    h+='<h3 style="margin:16px 0 8px">全員の手札</h3>'+all.map(i=>'<div class="hand"><b>'+X.pos(g,i)+' '+g.P[i].name+'</b>　'+X.name(r.hands[i].s,1)+(r.won[i]?'　<span class="ok">'+r.won[i]+'獲得</span>':g.P[i].folded?'　（降りた）':'')+'<br>'+cs(g.P[i].hole,'sm',r.hands[i].hole)+'</div>').join('');
+  }else if(me.folded)h='<h2>観戦中</h2><p>降りた後も、相手の賭け方を見ておくと勉強になります。最後に全員の手札を公開します。</p>';
+  else if(!S.coach)h='<h2>ヒントは休憩中</h2><p>打った後に、判定と解説を表示します。</p>';
+  else{
+    const b=g.board;h='<h2>'+(b.length?X.name(bst.s):'最初の4枚')+'</h2>';
+    if(!b.length)h+='<ul style="font-size:15px;margin-bottom:10px">'+K.shape(me.hole).map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+    else{h+='<p>'+K.warn(b,bst.s,X.beaten(me.hole,b))+'</p>';if(b.length<5){const o=X.bigOuts(me.hole,b).length;if(o)h+='<p>次の1枚でストレート以上に伸びるカード：<b>'+o+'枚</b>（約'+pct(o/(48-b.length))+'）</p>'}}
+    if(hint){const x=hint,L=x.L,bar=(a,m)=>'<div class="bar"><i style="width:'+a*100+'%"></i><u style="left:'+Math.min(99,m*100)+'%"></u></div>',T=v=>'上位'+Math.max(1,Math.round(v*100))+'%';let why;
+      if(x.pre){const free=!L.call,lim=free?x.r.up:x.r.enter;
+        h+='<div class="cap"><span>強さ '+T(x.t)+'</span><span>'+(free?'上げる':'参加の')+'目安 '+T(lim)+'まで</span></div>'+bar(1-x.t,1-lim)+'<p class="note">赤い棒が黒い線を超えていれば、目安に入っています。目安は'+X.pos(g,0)+'の席と、ここまでの賭け方で変わります。</p>';
+        why=x.rec==='fold'?'この席の目安に届いていません。':x.rec==='raise'?'上げる目安に入る強い手札です。':free?'タダで場の3枚を見られます。':'参加の目安に入っています。'}
+      else{h+='<div class="cap"><span>勝率 約'+pct(x.e)+'</span><span>'+(L.call?'必要な勝率 '+pct(x.need):'平均 '+pct(x.fair))+'</span></div>'+bar(x.e,L.call?x.need:x.fair)+'<p class="note">相手'+x.opp+'人の手札を仮に置いた見積もり。賭けられた分だけ強めに見ています。</p>';
+        why=x.rec==='fold'?'必要な勝率に届いていません。':x.rec==='call'?(L.call?'払う額に見合う勝率があります。':'無理に賭けず、ただで次を見ます。'):'平均よりかなり有利です。'}
+      h+='<p class="tip">おすすめ：'+K.label(x,g.cur)+'。'+why+'</p>';
+      if(L.canRaise)h+='<details><summary>上限 '+L.potTo+' の計算</summary><p>今の賭け額 '+g.cur+' ＋（ポット '+L.pot+' ＋ コール '+(g.cur-me.bet)+'）＝ <b>'+L.potTo+'</b>'+(L.max<L.potTo?'。持ち分が足りないので実際は '+L.max+' まで。':'')+'</p></details>'}
+  }
+  if(!r&&D.length)h+=(hint||S.step?'<details><summary>この手のここまでの判定（'+D.length+'）</summary>'+D.map(d=>card(d)).join('')+'</details>':card(lastD));
+  C.innerHTML=h+flow();if($('dig'))$('dig').onclick=()=>{A.last();location.hash='lab'};
+}
+
+/* ---- 教材データ ---- */
+const HANDS=[['As Ah Ks Kh',45.4,'大きいペアが2組、マークも2組。最高の形です。'],['As Ah Js Th',44.0,'Aのペアに、つながるJと10とマーク2組。どこからでも伸びます。'],['Ks Kh Qs Jh',39.6,'Kのペアに、絵札のつながりとマーク2組。'],['Qs Qh Js Th',38.5,'Qのペアとつながり。ストレートもフラッシュも狙えます。'],['As Ks Qh Jh',36.9,'高い数字が4枚つながり、上のストレートを作れます。'],['Js Ts 9h 8h',32.7,'ペアはなくても、4枚つながりとマーク2組で戦えます。'],['As Ah 7d 2c',28.8,'Aのペアだけ。7と2が何も助けてくれません。'],['8s 7s 6h 5h',27.4,'つながりは良いものの、完成しても上の役に負けやすい手札です。'],['Ks Kh 8d 3c',25.3,'Kのペアだけでは平均どまりです。'],['Ad Js 9h 5c',22.5,'Aがあってもバラバラ。見た目ほど強くありません。'],['9s 9h 4d 2c',18.6,'小さめのペアと浮いた2枚。平均をかなり下回ります。'],['Ks Qd 7h 2c',18.4,'使える組がKとQの1組だけです。'],['7s 7h 7d 2c',7.8,'7が3枚でも使えるのは2枚。残りの7が減るので、かえって弱くなります。']];
+const CASES=[['中くらいのフラッシュ','9h 8h Kd Qc','Ah 6h 2h Js 4c',33,'KやQのハートを持つ相手に負けます。'],['Aを持つフラッシュ','Ah 8h Kd Qc','Kh 6h 2h Js 4c',0,'これより上はありません。安心して賭けられます。'],['下側のストレート','7s 6d Ac Kh','8s 9h Tc 2d Kd',39,'QとJ、Jと7の組に負けます。'],['AとKのツーペア','As Kd 7c 3h','Ah Ks 9h 8h 4c',60,'ホールデムなら強い役。オマハでは負けている方が普通です。'],['いちばん下のスリーカード','2s 2h Kc 9d','2d Ts Js 8c 4h',50,'ストレートも、上のスリーカードもいます。'],['小さいフルハウス','4s 4h Ac Kd','4d Js Jh 9c 2s',28,'Jが2枚の場では、Jを使った大きいフルハウスに注意します。']];
+const WRAP=[['ふつうの待ち','Js Td 3c 2h','9s 8h 2d'],['13枚の待ち','Qs Js Td 3c','9s 8h 2d'],['17枚の待ち','Jc Ts 7d 3c','9s 8h 2d'],['20枚の待ち','Js Ts 7d 6c','9s 8h 2d']];
+const WORDS=[['アウツ','引けば自分の役が良くなる残りのカード。'],['エクイティ','今すぐ全部開いた場合の勝率。'],['オールイン','持っているチップを全部賭けること。'],['コール','相手と同じ額を出して続けること。'],['スーテッド','同じマークがそろっていること。2組なら「ダブルスーテッド」。'],['セット','手札のペアと場の1枚で作ったスリーカード。'],['ショーダウン','最後まで残った人が手札を見せて勝負すること。'],['タイト／ルース','参加する手札を絞る人／広く参加する人。'],['チェック','賭けずに次の人へ回すこと。'],['ドロー','あと1枚で役が完成する待ちの状態。'],['ナッツ','その場で作れるいちばん強い役。'],['フォールド','手札を捨てて降りること。'],['フロップ・ターン・リバー','場に開く最初の3枚・4枚目・5枚目。'],['ブラインド（SB・BB）','配る前に2人が出す参加料。ここでは1と2。'],['ブロッカー','自分が持つことで、相手の強い役を消しているカード。'],['ポジション','動く順番。後の人ほど情報が多く有利。'],['席の名前（8人）','早い順に UTG、UTG+1、LJ、HJ、CO、BTN。そのあとに SB と BB。BTN（ボタン）が一番有利。'],['ポットオッズ','払う額と、もらえる額の割合。必要な勝率が分かる。'],['ラップ','場の数字を手札で包み、待ちが9枚以上になるストレート待ち。'],['ランダウン','J・10・9・8のように4枚つながった手札。'],['レイズ','相手の賭け額をさらに上げること。']];
+
+/* ---- クイズ ---- */
+const dealN=n=>{const d=X.rest([]);X.draw(d,n);return d.slice(0,n)},srt=a=>a.slice().sort((a,b)=>b-a);
+const lay=(t,h)=>`<div class="lay"><span>${t}</span>${h}</div>`,b5=b=>`<b>${X.name(b.s,1)}</b><br>${cs([...b.hole,...b.board],'sm')}`;
+const num=(ans,pool)=>{const o=new Set([ans]);for(const x of pool)if(o.size<4&&x>0)o.add(x);let k=1;while(o.size<4)o.add(ans+10*k++);return[...o].sort((a,b)=>a-b)};
+const CATS={
+ hand:['役を当てる',()=>{const trap=Math.random()<.6;let h,b,o,f;for(let i=0;i<4000;i++){const d=dealN(9);h=srt(d.slice(0,4));b=d.slice(4);o=X.best(h,b);f=X.free(d);if(trap?X.cat(f)!==X.cat(o.s):X.cat(o.s)>1+R(3))break}
+  const k=X.cat(o.s),fk=X.cat(f),v=new Set([k,fk]);for(const x of shuffle([k+1,k-1,k+2,k-2,k+3,k-3]))if(v.size<4&&x>=0&&x<8)v.add(x);const ch=[...v].sort((a,b)=>a-b);
+  return{q:'あなたの役はどれ？',v:lay('場',cs(b))+lay('あなたの手札',cs(h)),ch:ch.map(x=>X.CAT[x]),a:ch.indexOf(k),ex:`${b5(o)}<p>左の2枚が手札、右の3枚が場です。${fk!==k?`好きな5枚を選べるなら${X.CAT[fk]}に見えますが、手札2枚・場3枚の決まりでは作れません。`:''}</p>`}}],
+ win:['どちらが勝ち',()=>{let A,B,b,x,y;const tie=Math.random()<.1;for(let i=0;i<6000;i++){const d=dealN(13);A=srt(d.slice(0,4));B=srt(d.slice(4,8));b=d.slice(8);x=X.best(A,b);y=X.best(B,b);if(tie?x.s===y.s:x.s!==y.s&&X.cat(x.s)&&X.cat(y.s)&&Math.abs(X.cat(x.s)-X.cat(y.s))<=1&&X.cat(x.s)+X.cat(y.s)>4)break}
+  return{q:'勝つのはどちら？',v:lay('場',cs(b))+lay('Aさん',cs(A))+lay('Bさん',cs(B)),ch:['Aさん','Bさん','引き分け'],a:x.s>y.s?0:x.s<y.s?1:2,ex:`<p>Aさん：${b5(x)}</p><p>Bさん：${b5(y)}</p>`}}],
+ pot:['ポット計算',()=>{const P=30*(1+R(8)),f=pickOf([[1,3,20],[1,2,25],[2,3,29],[1,1,33]]),B=P*f[0]/f[1];
+  if(Math.random()<.35){const ch=[20,25,29,33,40].filter(x=>x!==40||f[2]!==20).slice(-4);if(!ch.includes(f[2]))ch[0]=f[2];ch.sort((a,b)=>a-b);return{q:'コールに必要な勝率は？',v:`<p class="num">ポット ${P}</p><p>ここに相手が<b>${B}</b>を賭けました。あなたがコールするのに必要な勝率は、およそ何%？</p>`,ch:ch.map(x=>x+'%'),a:ch.indexOf(f[2]),ex:`<p>コール額 ${B} ÷（ポット ${P}＋相手 ${B}＋自分 ${B}）＝ <b>約${f[2]}%</b></p>`}}
+  const c=Math.random()<.35?B:0,ans=B+P+B+c+B,ch=num(ans,shuffle([P+B+c,P+2*B+c,ans+B,2*P+2*B]));
+  return{q:'最大いくらまで上げられる？',v:`<p class="num">ポット ${P}</p><p>ここに相手が<b>${B}</b>を賭け${c?`、もう1人が<b>${B}</b>でコールし`:''}ました。あなたがレイズできる上限（出す合計額）は？</p>`,ch,a:ch.indexOf(ans),ex:`<p>① まずコール：${B}</p><p>② その時のポット：${P}＋${B}${c?'＋'+B:''}＋${B}＝${ans-B}</p><p>③ 合計：${B}＋${ans-B}＝<b>${ans}</b></p>`}}],
+ nuts:['ナッツ探し',()=>{let b,L;for(let i=0;i<200;i++){b=dealN(5);const d=X.rest(b);L=[];for(let i=0;i<47;i++)for(let j=i+1;j<47;j++)L.push([X.pairScore(d[i],d[j],b),d[j],d[i]]);L.sort((a,b)=>b[0]-a[0]);if(X.cat(L[0][0])>=3&&X.cat(L[0][0])<8)break}
+  const by=new Map;for(const x of L)by.has(x[0])?by.get(x[0]).push(x):by.set(x[0],[x]);const t=[...by.values()],pk=[pickOf(t[0]),pickOf(t[1]),...shuffle(t.slice(2,14)).slice(0,2).map(pickOf)];const o=shuffle(pk.slice());
+  return{q:'この場でいちばん強い2枚は？',v:lay('場',cs(b)),ch:o.map(x=>cs([x[1],x[2]],'sm')),a:o.indexOf(pk[0]),ex:`<p>強い順に並べると：</p>${pk.sort((a,b)=>b[0]-a[0]).map(x=>`<p>${cs([x[1],x[2]],'xs')} ${X.name(x[0],1)}</p>`).join('')}<p>1番上がこの場のナッツです。</p>`}}],
+ outs:['アウツ数え',()=>{const goal=pickOf([4,8,8,9,13,13,16,17,20]);let h,b,o;for(let i=0;i<30000;i++){const d=dealN(7);b=srt(d.slice(0,3));if(new Set(b.map(c=>c&3)).size<3||new Set(b.map(c=>c>>2)).size<3)continue;h=srt(d.slice(3));if(new Set(h.map(c=>c>>2)).size<4)continue;const x=X.straightOuts(h,b);if(!x||x.length<4)continue;o=x;if(x.length===goal||i>20000)break}
+  const n=o.length,ch=[...new Set([n,...[4,6,8,9,10,12,13,16,17,20].sort((x,y)=>Math.abs(x-n)-Math.abs(y-n))])].slice(0,4).sort((a,b)=>a-b);
+  return{q:'次の1枚でストレートになるカードは何枚？',v:lay('場（フロップ）',cs(b))+lay('あなたの手札',cs(h)),ch:ch.map(x=>x+'枚'),a:ch.indexOf(n),ex:`<p><b>${n}枚</b>です。残り2回のどちらかで完成する見込みは約${pct(1-(45-n)*(44-n)/1980)}。</p>${outs(o)}`}}],
+ start:['最初の4枚',()=>{let a,b;do{a=pickOf(HANDS);b=pickOf(HANDS)}while(Math.abs(a[1]-b[1])<5);
+  return{q:'4人勝負で強いのはどっち？',v:'<p>最後まで見たときの勝率が高い方を選びます。</p>',ch:[a,b].map(x=>cs(pr(x[0]),'sm')),a:a[1]>b[1]?0:1,ex:[a,b].sort((x,y)=>y[1]-x[1]).map(x=>`<p>${cs(pr(x[0]),'xs')} <b>${Math.round(x[1])}%</b><br>${x[2]}</p>`).join('')}}],
+ idea:['考え方',()=>{if(!deck.length)deck=shuffle(IDEAS.map((_,i)=>i));const[q,v,c,ex]=IDEAS[deck.pop()],ch=shuffle(c.slice());return{q,v,ch,a:ch.indexOf(c[0]),ex:`<p>${ex}</p>`}}]};
+/* ---- 実戦判断（場面の問題は scenes.js） ---- */
+const ACT={F:'フォールド',C:'コール',R:'レイズ',K:'チェック',B:'ベット'},LV=['','基本','中級','上級'];
+const MISS={call:['コールしすぎ','降りる場面でコールしています。コールの前に「手札から2枚使えるか」「完成したら最強か」「値段に合うか」の3つを確かめましょう。'],push:['攻めすぎ','賭けなくてよい場面で大きくしています。「弱い手がコールしてくれるか」を先に考えましょう。'],fold:['降りすぎ','続けてよい場面で降りています。必要な勝率と、最強になる枚数を数えてから決めましょう。'],weak:['攻め不足','強い手なのに小さく終わらせています。オマハは逆転が多いので、有利なうちに払わせましょう。']};
+const missOf=(a,c)=>a===c?'':a==='F'?(c==='C'?'call':'push'):a==='K'?'push':a==='B'?'weak':c==='F'?'fold':a==='C'?'push':'weak';
+const seen=id=>S.d[id],weakIds=()=>D.SCN.filter(s=>{const x=seen(s.id);return x&&x.w&&x.s<3}).map(s=>s.id); // 一度でも間違えて、まだ3回続けて正解していない問題
+const DAY=864e5,WAIT=[0,1,3,7,21];
+function note(id,ok){const x=S.d[id]=S.d[id]||{r:0,w:0,s:0,due:0};if(ok){x.r++;x.s++;x.due=Date.now()+WAIT[Math.min(x.s,4)]*DAY}else{x.w++;x.s=0;x.due=Date.now()+6e5}}
+function pickScene(){
+  if(Q.force)return D.SCN.find(s=>s.id===Q.force[Q.ids.length]);
+  const left=D.SCN.filter(s=>!Q.ids.includes(s.id)),prev=D.SCN.find(s=>s.id===Q.ids[Q.ids.length-1]);
+  if(prev?.nx){const n=left.find(s=>s.id===prev.nx);if(n)return n} // 対比の問題は続けて出す
+  const due=left.filter(s=>seen(s.id)?.w&&seen(s.id).s<3&&seen(s.id).due<=Date.now());
+  if(due.length&&Math.random()<.4)return pickOf(due);
+  const fresh=left.filter(s=>!seen(s.id)&&!D.SCN.some(p=>p.nx===s.id&&!seen(p.id)));
+  if(fresh.length){const lv=Math.min(...fresh.map(s=>s.lv));return pickOf(fresh.filter(s=>s.lv===lv))}
+  return pickOf(left.sort((a,b)=>(seen(a.id)?.due||0)-(seen(b.id)?.due||0)).slice(0,8));
+}
+const bar=(e,n)=>`<div class="cap"><span>勝率 約${pct(e)}</span><span>必要な勝率 ${pct(n)}</span></div><div class="bar"><i style="width:${e*100}%"></i><u style="left:${n*100}%"></u></div>`;
+const ASSUME='<p style="font-size:13px;color:var(--mute)">相手が「上位の役か、大きな待ち」を持つと仮定して、最後まで見せ合った場合の見積もり。プロの最適解ではありません。</p>';
+function facts(h,b,o,need,e){ // 「数字で確認」の中身
+  const bt=X.beaten(h,b);
+  return `<p>今の役：<b>${X.name(X.score(h,b))}</b>。あなたに勝つ2枚の組み合わせは ${bt.all}通り中 <b>${bt.n}通り</b>${bt.n?'':'（今は最強）'}。</p>${b.length<5&&o.all.length?`<p>次の1枚でストレート以上に伸びるカード：<b>${o.all.length}枚</b>。そのうち最強になるのは <b>${o.nut.length}枚</b>。</p>`:''}${e==null?'':bar(e,need)+(Math.abs(e-need)<.07?'<p>差が小さいので、割合よりも「完成したら最強か」「この先いくら払うか」で決めます。</p>':'')+ASSUME}`;
+}
+function scene(){
+  const s=pickScene(),pm=shuffle([0,1,2,3]),mv=c=>(c&~3)|pm[c&3],cards=t=>pr(t).map(mv);
+  const tk=t=>t.replace(/\{(\w+)\}/g,(_,k)=>k.length===1?X.SUIT[pm['shdc'.indexOf(k)]]+'\uFE0E':txt(mv(pr(k)[0])));
+  Q.ids.push(s.id);
+  const top=`${s.add&&s.add===D.NEW?'<span class="tag new">新着</span>':''}<span class="tag">${ST[s.st]}</span><span class="tag">${LV[s.lv]}</span>`,hint=`<details><summary>考えるヒント</summary><p>${tk(s.hint)}</p></details>`;
+  const why=`<ul>${s.why.map(w=>`<li>${tk(w)}</li>`).join('')}</ul><p class="tip">覚え方：${tk(s.rule)}</p>`,base={id:s.id,st:s.st,t:s.t,rule:tk(s.rule)};
+  if(s.pick){const H=s.pick.map(cards),o=shuffle(H.map((_,i)=>i));
+    return{...base,q:s.q,v:top+`<ul class="sit"><li>${s.seat}</li>${s.s.map(x=>`<li>${x}</li>`).join('')}</ul>`+hint,ch:o.map(i=>cs(H[i],'sm')),a:o.indexOf(s.a),mini:cs(H[s.a],'xs'),
+      ex:why+`<div class="fact"><h3>数字で確認</h3>${H.map(h=>`<p>${cs(h,'xs')} 上位 約${Math.max(1,Math.round(X.top({hole:h},4000)*100))}%</p>`).join('')}</div>`}}
+  const h=cards(s.h),b=s.b?cards(s.b):[],c=D.callAmt(s),mx=D.maxTo(s),nd=D.need(s),keys=s.ch.split('');
+  const L=[];if(s.st===0)L.push(`あなたの席：<b>${s.seat}</b>`,...s.s,'残りチップは全員が100（単位は大ブラインドの何倍か）');
+  else{L.push(`賭けが始まる前のポット：<b>${s.pot}</b>。相手は${s.one?1:s.checks||2}人`,...(s.s||[]));
+    if(s.checks)L.push(s.checks>1?`${s.checks}人ともチェックした（賭けずに回した）`:'相手はチェックした（賭けずに回した）');
+    for(const[w,k,x]of s.bets)L.push(`${w}が<b>${x}</b>${k==='b'?'を賭けた':k==='c'?'でコールした':'にレイズした'}`);
+    if(s.pos)L.push('あなたは相手より後に動ける席');L.push(s.note||'残りチップは全員たっぷりある')}
+  const lab={F:'フォールド<br><small>降りる</small>',C:`コール<br><small>${s.mine?`あと${c}`:c}を払う</small>`,R:`レイズ<br><small>上限まで（合計${mx}）</small>`,K:'チェック<br><small>賭けずに回す</small>',B:'ベット<br><small>自分から賭ける</small>'};
+  const ex=()=>{let f;if(!s.st)f=`<p>手札の強さは上位 約${Math.max(1,Math.round(X.top({hole:h},4000)*100))}%。${K.shape(h).join('。')}。</p>${s.cur>1&&s.a!=='R'?`<p>必要な勝率：${c} ÷（${s.pot}＋${c}）＝ <b>約${pct(nd)}</b></p>`:''}`;
+    else f=facts(h,b,b.length<5?D.outs(h,b):null,nd,c?D.versusRange(h,b,D.heat(s),D.heat(s)>1?1200:600):null);
+    if(s.a==='R')f+=`<p>上限の計算：今の賭け額 ${D.cur(s)} ＋（ポット ${D.potNow(s)} ＋ コール ${c}）＝ <b>${mx}</b></p>`;
+    return why+`<div class="fact"><h3>数字で確認</h3>${f}</div>`};
+  return{...base,q:'あなたの番です。どうしますか？',v:top+`<ul class="sit">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`+(b.length?lay('場',cs(b)):'')+lay('あなたの手札',cs(h))+hint,ch:keys.map(k=>lab[k]),keys,a:keys.indexOf(s.a),ex,mini:(b.length?`場 ${cs(b,'xs')}　`:'')+`手札 ${cs(h,'xs')}`,best:ACT[s.a]};
+}
+function endless(){ // その場で作る判断問題
+  const g=D.make();if(!g)return scene();const{h,b,o,e,st,cat}=g,F=g.a==='F',all=o.all.length,nut=o.nut.length,why=[];
+  if(F){why.push(all&&cat<4?(nut<all/2?`伸びるカードは${all}枚ありますが、${nut?`最強になるのは${nut}枚だけです`:'最強になるカードはありません'}。完成しても負けることがあります。`:`最強になる待ちですが${nut}枚しかなく、払う額に見合いません。`):'ここから大きく伸びる道がほとんどありません。');
+    if(cat>=1)why.push(`今の${X.name(X.score(h,b))}では、ポットと同じ額を賭けてくる相手にはなかなか勝てません。`);
+    if(st===2)why.push('残りはあと1枚。フロップのときより、待ちの価値は下がっています。')}
+  else{why.push(g.bt.n===0?'今の場で最強の役です。レイズが第一候補です。':cat>=3?'十分に強い役が完成しています。':cat===2?'ツーペアに加えて、逆転されにくさや伸びしろがあります。':'今の役だけでなく、伸びしろも含めて続けられます。');
+    if(all&&nut)why.push(`伸びるカードが${all}枚あり、そのうち${nut}枚は最強になります。`)}
+  const rule=F?'「完成したら最強か」「値段に合うか」のどちらかが欠けたら降りる。':'勝率が必要な分をはっきり上回ったら、怖がらずに続ける。';
+  return{st,t:cat>=2?'made':'draw',rule,q:'続けますか？ 降りますか？',v:`<span class="tag">${ST[st]}</span><ul class="sit"><li>ポットは<b>30</b>。相手は1人</li><li>相手がポットと同じ<b>30</b>を賭けた</li><li>残りチップはお互いたっぷりある</li></ul>${lay('場',cs(b))}${lay('あなたの手札',cs(h))}`,
+    ch:['フォールド<br><small>降りる</small>','続ける<br><small>コールかレイズ</small>'],keys:['F','C'],a:F?0:1,best:F?'フォールド':'続ける',mini:`場 ${cs(b,'xs')}　手札 ${cs(h,'xs')}`,
+    ex:`<ul>${why.map(w=>`<li>${w}</li>`).join('')}</ul><p class="tip">覚え方：${rule}</p><div class="fact"><h3>数字で確認</h3>${facts(h,b,o,1/3,e)}</div>`};
+}
+function nutCount(){ // 待ちの枚数のうち、最強になる枚数
+  let h,b,o,nut;const wantLow=Math.random()<.5;
+  for(let i=0;i<30000;i++){const d=dealN(7);b=srt(d.slice(0,3));if(new Set(b.map(c=>c&3)).size<3||new Set(b.map(c=>c>>2)).size<3)continue;h=srt(d.slice(3));if(new Set(h.map(c=>c>>2)).size<4)continue;
+    const x=X.straightOuts(h,b);if(!x||x.length<6)continue;const t=x.filter(c=>X.beaten(h,[...b,c]).n===0);o=x;nut=t;if(wantLow?t.length<x.length/2:t.length>=x.length/2)break}
+  const n=nut.length,N=o.length,ch=[...new Set([n,N,...[0,3,4,6,7,8,9,10,13,16].filter(x=>x<N).sort((x,y)=>Math.abs(x-n)-Math.abs(y-n))])].slice(0,4).sort((a,b)=>a-b),bad=o.filter(c=>!nut.includes(c));
+  return{q:'「完成したら最強」は何枚？',v:`<p>ストレートになるカードは<b>${N}枚</b>。そのうち、出た時点であなたが一番強くなるカードは何枚ですか？</p>`+lay('場（フロップ）',cs(b))+lay('あなたの手札',cs(h)),ch:ch.map(x=>x+'枚'),a:ch.indexOf(n),
+    ex:`<p>${N}枚のうち、最強になるのは <b>${n}枚</b>です。</p>${n?'<h3>最強になる</h3>'+outs(nut):''}${bad.length?'<h3>完成しても、上がいる</h3>'+outs(bad):''}<p class="tip">${n<N/2?'上がいる待ちが多い手です。大きな賭けには付き合いません。':'最強になる待ちが多い手です。払う額が合えば続けられます。'}</p>`};
+}
+const JUDGE={scene:['実戦問題',scene],review:['間違えた問題',scene],endless:['無限の判断',endless]},BASE=Object.keys(CATS);
+CATS.nutcount=['最強の枚数',nutCount];BASE.push('nutcount');Object.assign(CATS,JUDGE);
+let deck=[];
+const say=t=>`<p>${t}</p>`,IDEAS=[
+ ['オマハで使う手札は何枚？',say('役を作るときの決まりです。'),['ちょうど2枚','0〜2枚','好きな枚数','4枚すべて'],'必ず2枚、場から必ず3枚です。場の5枚だけで役を作ることもできません。'],
+ ['最初の人の上限はいくら？',say('参加料は1と2。あなたが最初に動きます。'),['7','6','5','4'],'まずコールの2を出すとポットは5。そこへ5を上乗せして7です。'],
+ ['この手札、どう見る？',lay('あなたの手札',cs(pr('7s 7h 7d 2c'))),['弱い手札','とても強い手札','平均的な手札'],'使える7は2枚まで。残る7は1枚しかないので、7のスリーカードもめったに作れません。4人勝負の勝率は約8%です。'],
+ ['ポットと同じ額を賭けられた。何をいちばん疑う？',lay('場',cs(pr('Ah 6h 2h Js 4c')))+lay('あなたの手札',cs(pr('9h 8h Kd Qc'))),['もっと上のフラッシュ','ハイカードのはったり','小さいツーペア'],'オマハでは上のフラッシュがよくいます。中くらいのフラッシュは、大きく賭けられたら慎重に。'],
+ ['A・A・7・2（マークばらばら）と、つながった4枚。勝率は？',lay('手札A',cs(pr('As Ah 7d 2c'),'sm'))+lay('手札B',cs(pr('Js Ts 9h 8h'),'sm')),['ほぼ五分','Aのペアが8割勝つ','つながった方が8割勝つ'],'6万回計算すると、ほぼ50%ずつ。オマハは最初の時点の差が小さいゲームです。'],
+ ['いちばん有利な席は？',say('フロップより後の話です。'),['ディーラーボタン','スモールブラインド','ビッグブラインド','ボタンの1つ手前'],'最後に動けるので、全員の動きを見てから決められます。'],
+ ['20枚待ちのラップ、残り2枚で完成する割合は？',say('フロップの時点で考えます。'),['約70%','約50%','約35%','約90%'],'残り45枚のうち20枚。2回とも外れるのは約30%なので、約70%で完成します。'],
+ ['「ナッツ」の意味は？',say('テーブルでよく聞く言葉です。'),['その場で作れる最強の役','必ずフォーカード以上の役','はったりのこと','手札4枚が同じマーク'],'場によって変わります。ペアも同じマーク3枚もない場なら、ストレートやスリーカードがナッツになることもあります。'],
+ ['A♥を1枚だけ持っている。何が分かる？',lay('場',cs(pr('Kh 9h 4h 7s 2c')))+lay('あなたの手札',cs(pr('Ah Qs Jd Tc'))),['相手に最強のフラッシュはない','自分がフラッシュ完成','相手もフラッシュを作れない'],'ハートの手札が1枚なので自分のフラッシュは未完成。ただし相手がAのフラッシュを持つこともありません。これがブロッカーです。'],
+ ['ポットと同じ額を賭けられた。必要な勝率は？',say('ポット100に対して100を賭けられました。'),['約33%','約25%','約50%','約20%'],'100 ÷（100＋100＋100）＝約33%です。'],
+ ['ポットの半分を賭けられた。必要な勝率は？',say('ポット100に対して50を賭けられました。'),['25%','33%','50%','20%'],'50 ÷（100＋50＋50）＝25%です。'],
+ ['「ダブルスーテッド」はどれ？',say('同じマークの組が2つある手札です。'),[cs(pr('As Ks 9h 8h'),'sm'),cs(pr('As Ks 9s 8s'),'sm'),cs(pr('As Ah Kd Kc'),'sm')],'スペード2枚とハート2枚で、フラッシュの道が2つあります。4枚とも同じマークだと、使えない2枚が自分のアウツを減らしてしまいます。'],
+ ['次の1枚でフルハウス以上になるカードは何枚？',lay('場（フロップ）',cs(pr('Ks 9s 4s')))+lay('あなたの手札',cs(pr('4h 4d Jc Th'))),['7枚','9枚','10枚','4枚'],'4が1枚、Kが3枚、9が3枚で7枚。相手がフラッシュでも逆転の道があります。'],
+ ['「フリーロール」とは？',say('相手と同じ役のときに起こります。'),['負けはなく、自分だけもっと強くなれる状態','無料で参加できる手','全員が全部のチップを賭けること'],'同じナッツストレートでも、自分だけフラッシュの待ちがあれば一方的に有利です。'],
+ ['このフルハウス、どのくらい安全？',lay('場',cs(pr('4d Js Jh 9c 2s')))+lay('あなたの手札',cs(pr('4s 4h Ac Kd'))),['3割ほど負けている','ほぼ負けない','7割以上負けている'],'相手3人がランダムな手札でも、約28%で誰かに負けています。Jと9の組やJのフォーカードなどが上です。']];
+const outs=o=>{const m={};o.forEach(c=>(m[c>>2]=m[c>>2]||[]).push(c));return Object.keys(m).sort((a,b)=>b-a).map(k=>`<p>${cs(m[k].sort(),'xs')} ${m[k].length}枚</p>`).join('')};
+let Q=null;
+function chips(){
+  const w=weakIds().length,B=ks=>`<div class="chips">${ks.map(([k,n])=>`<button data-k="${k}" aria-pressed="${S.cat===k}">${n}</button>`).join('')}</div>`;
+  $('cats').innerHTML=`<h3>判断をきたえる</h3>${B([['scene','実戦問題'],['review',`間違えた問題（${w}）`],['endless','無限の判断']])}<h3>基礎をかためる</h3>${B([['mix','おまかせ'],...BASE.map(k=>[k,CATS[k][0]])])}`;
+  $('cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.cat=b.dataset.k;save();round()})}
+function round(ids){
+  const force=Array.isArray(ids)?ids:S.cat==='review'?weakIds().sort((a,b)=>S.d[a].due-S.d[b].due).slice(0,10):null;
+  Q={r:[],cur:null,ids:[],log:[],force,len:force?force.length:10};chips();
+  if(!Q.len){$('qz').innerHTML='<p><b>復習する問題はありません。</b></p><p>「実戦問題」で間違えると、ここにたまります。3回続けて正解すると、ここから消えます。</p><button class="main" id="qa">実戦問題を解く</button>';$('qa').onclick=()=>{S.cat='scene';save();round()};return}
+  ask()}
+const rate=k=>{const s=S.q[k];return s&&s[1]?s[0]/s[1]:.5};
+function ask(){
+  let k=Q.force?'scene':S.cat;if(k==='mix')k=Math.random()<.4?BASE.slice().sort((a,b)=>rate(a)-rate(b))[R(2)]:pickOf(BASE);
+  Q.k=k;Q.cur=CATS[k][1]();Q.done=null;paint();
+}
+function paint(){
+  const c=Q.cur,d=Q.done;if(d!=null&&typeof c.ex==='function')c.ex=c.ex();
+  const got=D.SCN.filter(s=>S.d[s.id]?.r).length;
+  $('qz').innerHTML=`<div class="dots" role="img" aria-label="${Q.r.length}問回答済み">${Array.from({length:Q.len},(_,i)=>`<i class="${i<Q.r.length?(Q.r[i]?'g':'b'):i===Q.r.length?'n':''}"></i>`).join('')}</div>
+  <div id="card"><div><h2>${c.q}</h2>${c.v}</div><div class="ch">${c.ch.map((t,i)=>`<button data-i="${i}" ${d!=null?'disabled':''} class="${d==null?'':i===c.a?'good':i===d?'bad':'off'}">${t}</button>`).join('')}
+  ${d!=null?`<div class="ex" role="status"><p class="${d===c.a?'ok':'ng'}">${d===c.a?'正解':'おしい。正解は黄色です'}</p>${c.ex}<button class="main" id="qn" style="width:100%;text-align:center">${Q.r.length>=Q.len?'結果を見る':'次の問題'}</button></div>`:''}</div></div>
+  <p style="margin-top:14px;color:var(--mute);font-size:15px">${JUDGE[Q.k]?`実戦問題 ${D.SCN.length}問中 ${got}問に正解済み　復習待ち ${weakIds().length}問　最新の追加 ${D.NEW.replace('-0','年').replace('-','年')}月 ${D.SCN.filter(s=>s.add===D.NEW).length}問`:`${CATS[Q.k][0]}　10問の最高記録 ${S.best}問`}</p>`;
+  $('qz').querySelectorAll('.ch button[data-i]').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  if(d!=null){$('qn').onclick=nextQ;$('qn').focus({preventScroll:true})}
+}
+function answer(i){
+  if(Q.done!=null||i>=Q.cur.ch.length)return;const c=Q.cur,ok=i===c.a;Q.done=i;Q.r.push(ok);
+  if(JUDGE[Q.k]){if(c.id)note(c.id,ok);const m=ok||!c.keys?'':missOf(c.keys[c.a],c.keys[i]);Q.log.push({...c,ok,m});S.rec.push([c.st,c.t,ok?1:0,m]);S.rec=S.rec.slice(-60);chips()}
+  else{const s=S.q[Q.k]=S.q[Q.k]||[0,0];s[1]++;if(ok)s[0]++}
+  save();paint()}
+const stat=(n,g,a)=>`<div class="stat"><span>${n}</span><div class="bar"><i style="width:${a?g/a*100:0}%"></i></div><span>${a?`${pct(g/a)}（${a}問）`:'まだ'}</span></div>`;
+function habit(L){ // いちばん多い間違え方。[種類, 回数]
+  const m={};L.forEach(x=>{if(x)m[x]=(m[x]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]}
+function report(n){ // 判断クイズの結果
+  const L=Q.log,bad=L.filter(x=>!x.ok),h=habit(L.map(x=>x.m)),H=habit(S.rec.map(x=>x[3])),by=(i,ks,nm)=>ks.map(k=>{const a=S.rec.filter(x=>x[i]==k);return a.length?stat(nm(k),a.filter(x=>x[2]).length,a.length):''}).join('');
+  const again=[...new Set(bad.map(x=>x.id).filter(Boolean))];
+  $('qz').innerHTML=`<p class="num">${Q.len}問中 ${n}問 正解</p>
+  ${h?`<p class="tip">今回のクセ：<b>${MISS[h[0]][0]}（${h[1]}回）</b><br>${MISS[h[0]][1]}</p>`:bad.length?'':'<p class="tip">全問正解です。対戦でも同じ考え方で試してみましょう。</p>'}
+  ${bad.length?`<h3 style="margin-top:22px">間違えた問題</h3>${bad.map(x=>`<div class="miss">${x.mini}<p>正解：<b>${x.best||'上の手札'}</b></p><p>${x.rule}</p></div>`).join('')}`:''}
+  <div style="margin:22px 0"><h3>最近${S.rec.length}問の成績</h3>${H&&S.rec.length>10?`<p>多い間違え方：<b>${MISS[H[0]][0]}</b>（${H[1]}回）</p>`:''}${by(0,[0,1,2,3],k=>ST[k])}<h3 style="margin-top:18px">考え方ごと</h3>${by(1,Object.keys(D.TOPIC),k=>D.TOPIC[k])}</div>
+  <div class="row">${again.length?'<button class="main" id="qr">間違えた問題をもう一度</button>':''}<button ${again.length?'':'class="main"'} id="qa">次の問題へ進む</button></div>`;
+  if(again.length)$('qr').onclick=()=>round(again);$('qa').onclick=()=>{if(S.cat==='review'&&!weakIds().length)S.cat='scene';round()};
+}
+function nextQ(){
+  if(Q.r.length<Q.len){ask();if(innerWidth<900)$('qz').scrollIntoView({block:'start'});return}
+  const n=Q.r.filter(Boolean).length;if(JUDGE[Q.k]){Q.cur=null;scrollTo(0,0);return report(n)}
+  const up=n>S.best;S.best=Math.max(S.best,n);save();Q.cur=null;
+  $('qz').innerHTML=`<p class="num">10問中 ${n}問 正解</p><p>${up?'最高記録です。':n>=8?'かなり身についています。「実戦問題」で判断も試してみましょう。':n>=5?'あと一歩。苦手な種類を選んで続けて解くと伸びます。':'「学ぶ」で決まりを確かめてから、もう一度挑戦しましょう。'}</p><div style="margin:22px 0"><h3>種類ごとの正解率（これまで全部）</h3>${BASE.map(k=>stat(CATS[k][0],...(S.q[k]||[0,0]))).join('')}</div><button class="main" id="qa">もう10問</button>`;
+  $('qa').onclick=round}
+
+/* ---- 学ぶ ---- */
+let pk={h:pr('As Kd 8h 7c'),b:pr('Qs 9s 5s 2s Kh'),s:[]};
+function pkDraw(){
+  const bt=(c)=>`<button data-c="${c}" aria-pressed="${pk.s.includes(c)}">${one(c)}</button>`;
+  $('pk').innerHTML=`<div class="lay"><span>場</span><span class="cs">${pk.b.map(bt).join('')}</span></div><div class="lay"><span>手札</span><span class="cs">${pk.h.map(bt).join('')}</span></div>`;
+  $('pk').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=+b.dataset.c,i=pk.s.indexOf(c);i>=0?pk.s.splice(i,1):pk.s.push(c);pkDraw();$('pk').querySelector(`[data-c="${c}"]`).focus()});
+  const h=pk.s.filter(c=>pk.h.includes(c)).length,b=pk.s.length-h;
+  $('pkr').innerHTML=h===2&&b===3?`<b>${X.name(X.ev5(...pk.s))}</b>${X.ev5(...pk.s)===X.score(pk.h,pk.b)?'。これがいちばん強い形です。':'。もっと強い組み合わせがあります。'}`:h>2||b>3?`手札${h}枚、場${b}枚。オマハでは作れない組み合わせです。`:`手札 あと${2-h}枚、場 あと${3-b}枚`;
+  const L=[];for(let i=0;i<3;i++)for(let j=i+1;j<4;j++)L.push([X.pairScore(pk.h[i],pk.h[j],pk.b),pk.h[i],pk.h[j]]);
+  $('six').innerHTML=L.sort((a,b)=>b[0]-a[0]).map(x=>`<div>${cs([x[1],x[2]],'sm')}<span>${X.name(x[0])}</span></div>`).join('');
+}
+function potDraw(){
+  const P=+$('pp').value,B=+$('pb').value,T=P+3*B;$('ppo').textContent=P;$('pbo').textContent=B;
+  $('pst').innerHTML=[[B,'コール','#fff'],[P,'元のポット',"#ffd23c"],[B,'相手の額','#ffb3bb'],[B,'自分のコール','#ffe9a3']].map(x=>`<div style="width:${x[0]/T*100}%;background:${x[2]}">${x[0]/T>.13?x[1]+'<br>':''}${x[0]}</div>`).join('');
+  $('pout').innerHTML=`コール ${B} ＋ コール後のポット ${P+2*B} ＝ 上限 <b style="font-size:26px">${T}</b><br>コールだけなら、必要な勝率は ${pct(B/(P+2*B))} です。`;
+}
+function versus(){
+  const a=pr(HANDS[$('va').value][0]);let b=pr(HANDS[$('vb').value][0]);const u=new Set(a);let free=true;
+  if(b.some(c=>u.has(c))){free=false;for(const m of[[2,3,0,1],[3,2,1,0],[1,0,3,2],[2,0,3,1],[3,0,1,2],[2,3,1,0],[1,2,3,0],[1,3,0,2]]){const t=b.map(c=>(c&~3)|m[c&3]);if(!t.some(c=>u.has(c))){b=t;free=true;break}}}
+  if(!free){$('vr').innerHTML='<p>同じカードが重なる組み合わせです。別の手札を選んでください。</p>';return}
+  const w=X.versus(a,b,[],4000);
+  $('vr').innerHTML=`<div class="row" style="justify-content:space-between">${cs(a,'sm')}${cs(b,'sm')}</div><div class="stack"><div style="width:${w*100}%;background:#ffd23c;font-size:18px">${pct(w)}</div><div style="width:${100-w*100}%;background:#fff;font-size:18px">${100-Math.round(w*100)}%</div></div>`;
+}
+function wrap(i){const[n,h,b]=WRAP[i],o=X.straightOuts(pr(h),pr(b));$('wsel').innerHTML=WRAP.map((w,k)=>`<button data-i="${k}" class="${k===i?'main':''}" aria-pressed="${k===i}" style="${k===i?'':'color:#22090f;background:#fff;border-color:#fff'}">${w[0]}</button>`).join('');$('wsel').querySelectorAll('button').forEach(x=>x.onclick=()=>wrap(+x.dataset.i));
+  $('wout').innerHTML=lay('場',cs(pr(b)))+lay('手札',cs(pr(h)))+`<p><b style="font-size:24px">${o.length}枚</b>　残り2回で完成 約${pct(1-(45-o.length)*(44-o.length)/1980)}</p>${outs(o)}`}
+function learn(){
+  pkDraw();$('pkb').onclick=()=>{const b=X.best(pk.h,pk.b);pk.s=[...b.hole,...b.board];pkDraw()};$('pkn').onclick=()=>{const d=dealN(9);pk={h:srt(d.slice(0,4)),b:d.slice(4),s:[]};pkDraw()};
+  $('pp').oninput=$('pb').oninput=potDraw;potDraw();
+  $('hands').innerHTML=HANDS.map(x=>`<div class="hb">${cs(pr(x[0]),'xs')}<div class="bar"><i style="width:${x[1]*2}%"></i><u style="left:50%"></u></div><b>${Math.round(x[1])}%</b><p>${x[2]}</p></div>`).join('');
+  const op=HANDS.map((x,i)=>`<option value="${i}">${pr(x[0]).map(txt).join(' ')}</option>`).join('');$('va').innerHTML=$('vb').innerHTML=op;$('va').value=6;$('vb').value=5;$('va').onchange=$('vb').onchange=versus;versus();
+  document.querySelectorAll('#start-hands select').forEach(s=>s.style.cssText='flex:1 1 200px;min-height:44px;font-size:16px;background:#fff;color:#22090f;border:0;border-radius:10px;padding:0 10px');
+  $('cases').innerHTML=CASES.map(x=>`<div><h3>${x[0]}</h3><div class="num">${x[3]}%</div><p>場 ${cs(pr(x[2]),'xs')}</p><p>手札 ${cs(pr(x[1]),'xs')}</p><p>${x[4]}</p></div>`).join('');
+  wrap(3);$('dl').innerHTML=WORDS.map(w=>`<div><dt>${w[0]}</dt><dd>${w[1]}</dd></div>`).join('');
+}
+
+/* ---- 画面の切り替え ---- */
+let ready=false;
+function route(){
+  const h=location.hash.slice(1),v=h==='quiz'?'quiz':/^lab/.test(h)?'lab':h&&h!=='play'&&(h==='learn'||$(h)?.closest('#v-learn'))?'learn':'play';
+  for(const k of['play','quiz','lab','learn'])$('v-'+k).hidden=k!==v;
+  document.querySelectorAll('header nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(v==='learn'&&!ready){ready=true;learn()}
+  if(v==='quiz'&&!Q)round();
+  if(v==='lab')A.show(h);
+  if(v==='learn'&&h!=='learn')$(h)?.scrollIntoView();else scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return;
+  if(!$('v-play').hidden&&e.key==='Enter'&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SUMMARY'&&$('nx'))return $('nx').click();
+  if(!$('v-play').hidden&&hint){if(e.key==='f'&&hint.L.call)go('fold');if(e.key==='c')go('call');if(e.key==='r'&&hint.L.canRaise)go('raise')}
+  if(!$('v-quiz').hidden&&Q?.cur&&/^[1-4]$/.test(e.key))answer(e.key-1)});
+function boot(d){
+  let o=d&&d.g?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(o&&typeof o==='object')S={...S,...o};if(!GAP[S.n])S.n=4;if(!(S.cat==='mix'||CATS[S.cat])||o&&!o.d)S.cat='scene';S.d=S.d||{};S.rec=S.rec||[];
+  A.load(S.hist);delete S.hist;A.bind(S);
+  $('nsel').value=S.n;$('cch').checked=S.coach;$('fst').checked=S.fast;$('stp').checked=S.step;
+  $('nsel').onchange=e=>{const net=S.g.P[0].net-(S.g.over?0:S.g.P[0].total);S.n=+e.target.value;fresh(net)};
+  $('cch').onchange=e=>{S.coach=e.target.checked;save();draw()};$('fst').onchange=e=>{S.fast=e.target.checked;save()};
+  $('stp').onchange=e=>{S.step=e.target.checked;save()};
+  $('zero').onclick=()=>{S.hands=S.good=S.all=0;fresh()};
+  route();
+  if(S.g&&S.g.v===2&&S.g.P?.length===S.n)try{loop()}catch(e){fresh()}else fresh(S.g?.P?.[0]?.net||0);
+}
+window.claude?.hot?.snapshot?.(()=>({...S,hist:A.data()}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
+}</script><script>if('serviceWorker'in navigator&&/^(https:|http:\/\/(127|localhost))/.test(location.href)){navigator.serviceWorker.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});navigator.storage?.persist?.()}</script></body></html>

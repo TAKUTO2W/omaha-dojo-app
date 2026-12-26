@@ -1,0 +1,297 @@
+// ポットリミットオマハの計算部分（画面には触らない）
+// カードは 0〜51 の数字。数字>>2 が強さ(0=2 … 12=A)、数字&3 がマーク(0♠ 1♥ 2♦ 3♣)
+const PLO = (HAND4 => {
+  const RANK = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+  const SUIT = ['♠','♥','♦','♣'];
+  const CAT = ['ハイカード','ワンペア','ツーペア','スリーカード','ストレート','フラッシュ','フルハウス','フォーカード','ストレートフラッシュ'];
+
+  // 早見表
+  const POP = new Uint8Array(8192), STR = new Uint8Array(8192), SUM = new Uint8Array(8192), TOP = new Uint8Array(8192);
+  for (let m = 1; m < 8192; m++) {
+    for (let r = 0; r < 13; r++) if (m >> r & 1) { POP[m]++; SUM[m] += r; TOP[m] = r; }
+    for (let t = 12; t >= 4; t--) if ((m >> (t - 4) & 31) === 31) { STR[m] = t; break; }
+    if (!STR[m] && (m & 0b1000000001111) === 0b1000000001111) STR[m] = 3; // A-2-3-4-5
+  }
+
+  // 5枚の強さを1つの数にする。大きいほど強い
+  function ev5(a, b, c, d, e) {
+    const ra = a >> 2, rb = b >> 2, rc = c >> 2, rd = d >> 2, re = e >> 2;
+    const A = 1 << ra, B = 1 << rb, C = 1 << rc, D = 1 << rd, F = 1 << re;
+    const m = A | B | C | D | F, n = POP[m];
+    if (n === 5) {
+      const s = STR[m], fl = ((a ^ b) & 3) === 0 && ((a ^ c) & 3) === 0 && ((a ^ d) & 3) === 0 && ((a ^ e) & 3) === 0;
+      if (fl) return s ? 8 << 20 | s : 5 << 20 | m;
+      return s ? 4 << 20 | s : m;
+    }
+    const x = A ^ B ^ C ^ D ^ F;
+    if (n === 4) return 1 << 20 | TOP[m & ~x] << 13 | x;
+    const tot = ra + rb + rc + rd + re;
+    if (n === 3) {
+      if (x !== m) return 2 << 20 | (m & ~x) << 4 | TOP[x];
+      const t = (tot - SUM[m]) / 2;
+      return 3 << 20 | t << 13 | (m & ~(1 << t));
+    }
+    const p = TOP[x], q = TOP[m & ~x];
+    return tot === p + 4 * q ? 7 << 20 | q << 4 | p : 6 << 20 | p << 4 | q;
+  }
+
+  // オマハ: 手札から必ず2枚、場から必ず3枚
+  function score(h, bd) {
+    let best = -1; const n = bd.length;
+    for (let i = 0; i < 3; i++) for (let j = i + 1; j < 4; j++)
+      for (let a = 0; a < n - 2; a++) for (let b = a + 1; b < n - 1; b++) for (let c = b + 1; c < n; c++) {
+        const s = ev5(h[i], h[j], bd[a], bd[b], bd[c]); if (s > best) best = s;
+      }
+    return best;
+  }
+  function pairScore(x, y, bd) {
+    let best = -1; const n = bd.length;
+    for (let a = 0; a < n - 2; a++) for (let b = a + 1; b < n - 1; b++) for (let c = b + 1; c < n; c++) {
+      const s = ev5(x, y, bd[a], bd[b], bd[c]); if (s > best) best = s;
+    }
+    return best;
+  }
+  function best(h, bd) {
+    let r = { s: -1 }; const n = bd.length;
+    for (let i = 0; i < 3; i++) for (let j = i + 1; j < 4; j++)
+      for (let a = 0; a < n - 2; a++) for (let b = a + 1; b < n - 1; b++) for (let c = b + 1; c < n; c++) {
+        const s = ev5(h[i], h[j], bd[a], bd[b], bd[c]);
+        if (s > r.s) r = { s, hole: [h[i], h[j]], board: [bd[a], bd[b], bd[c]] };
+      }
+    return r;
+  }
+  // 9枚から自由に5枚選べた場合（ひっかけ問題用）
+  function free(cs) {
+    let b = -1; const n = cs.length;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++)
+      for (let l = k + 1; l < n; l++) for (let m = l + 1; m < n; m++) b = Math.max(b, ev5(cs[i], cs[j], cs[k], cs[l], cs[m]));
+    return b;
+  }
+  const cat = s => s >> 20;
+  function name(s, full) { // full=true なら、同じ役どうしの差が分かるように残りのカードも出す
+    const c = s >> 20, v = s & 0xfffff, R = r => RANK[r];
+    const bits = m => { const o = []; for (let r = 12; r >= 0; r--) if (m >> r & 1) o.push(R(r)); return o; };
+    switch (c) {
+      case 0: return `ハイカード（${full ? bits(v).join('・') : R(TOP[v])}）`;
+      case 1: return `ワンペア（${R(v >> 13)}${full ? '、残り' + bits(v & 8191).join('・') : ''}）`;
+      case 2: return `ツーペア（${bits(v >> 4).join('と')}${full ? '、残り' + R(v & 15) : ''}）`;
+      case 3: return `スリーカード（${R(v >> 13)}${full ? '、残り' + bits(v & 8191).join('・') : ''}）`;
+      case 4: return `ストレート（${R(v)}まで）`;
+      case 5: return `フラッシュ（${full ? bits(v).join('・') : '一番上が' + R(TOP[v])}）`;
+      case 6: return `フルハウス（${R(v >> 4)}が3枚と${R(v & 15)}が2枚）`;
+      case 7: return `フォーカード（${R(v >> 4)}${full ? '、残り' + R(v & 15) : ''}）`;
+      default: return v === 12 ? 'ロイヤルフラッシュ' : `ストレートフラッシュ（${R(v)}まで）`;
+    }
+  }
+
+  const rest = used => { const u = new Set(used), o = []; for (let c = 0; c < 52; c++) if (!u.has(c)) o.push(c); return o; };
+  function draw(d, n) { // d の先頭 n 枚をランダムにする
+    for (let i = 0; i < n; i++) { const j = i + Math.random() * (d.length - i) | 0, t = d[i]; d[i] = d[j]; d[j] = t; }
+  }
+  const parse = str => str.trim().split(/\s+/).map(t => '23456789TJQKA'.indexOf(t[0]) * 4 + 'shdc'.indexOf(t[1]));
+
+  // 最初の4枚のざっくり点数（CPUと勝率計算の「強めの手」を選ぶため）
+  function pre(h) {
+    const r = h.map(c => c >> 2).sort((a, b) => b - a), sc = [0, 0, 0, 0], cnt = {};
+    h.forEach(c => sc[c & 3]++); r.forEach(x => cnt[x] = (cnt[x] || 0) + 1);
+    let p = r.reduce((s, x) => s + x * .9, 0);
+    for (const k in cnt) { if (cnt[k] === 2) p += 5 + k * 1.1; if (cnt[k] === 3) p -= 6; if (cnt[k] === 4) p -= 25; }
+    for (let s = 0; s < 4; s++) if (sc[s] >= 2) { const hi = Math.max(...h.filter(c => (c & 3) === s).map(c => c >> 2)); p += (hi === 12 ? 8 : 4.5) - (sc[s] - 2) * 2; }
+    for (let i = 0; i < 3; i++) { const g = r[i] - r[i + 1]; if (g >= 1 && g <= 3) p += 4.2 - g; }
+    return p;
+  }
+
+  // 勝率の見積もり（ランダムに何度も配ってみる）。k>1 なら相手1人を「k個の手のうち一番強い手」とみなす
+  function equity(h, bd, opp, trials, k = 1) {
+    const d = rest([...h, ...bd]), nb = 5 - bd.length, need = nb + (opp - 1) * 4 + k * 4;
+    let win = 0; const B = bd.concat(new Array(nb).fill(0));
+    for (let t = 0; t < trials; t++) {
+      draw(d, need);
+      let p = 0; for (let i = 0; i < nb; i++) B[bd.length + i] = d[p++];
+      const me = score(h, B); let ties = 1, lose = false;
+      let v = null, vs = -1e9;
+      for (let i = 0; i < k; i++) {
+        const o = [d[p], d[p + 1], d[p + 2], d[p + 3]]; p += 4;
+        if (k === 1) { v = o; break; }
+        const s = bd.length ? score(o, bd) : pre(o); if (s > vs) { vs = s; v = o; }
+      }
+      let s = score(v, B); if (s > me) lose = true; else if (s === me) ties++;
+      for (let i = 1; i < opp && !lose; i++) {
+        s = score([d[p], d[p + 1], d[p + 2], d[p + 3]], B); p += 4;
+        if (s > me) lose = true; else if (s === me) ties++;
+      }
+      if (!lose) win += 1 / ties;
+    }
+    return win / trials;
+  }
+  // 相手の手札が全部分かっているときの本当の勝率（手が終わった後の答え合わせ用）
+  function known(h, others, bd, trials) {
+    const d = rest([...h, ...others.flat(), ...bd]), nb = 5 - bd.length, T = nb ? trials : 1; let w = 0;
+    for (let t = 0; t < T; t++) {
+      draw(d, nb); const B = bd.concat(d.slice(0, nb)), me = score(h, B); let ties = 1;
+      for (const o of others) { const x = score(o, B); if (x > me) { ties = 0; break; } if (x === me) ties++; }
+      if (ties) w += 1 / ties;
+    }
+    return w / T;
+  }
+  function versus(a, b, bd, trials) { // 手札どうしの勝率
+    const d = rest([...a, ...b, ...bd]), nb = 5 - bd.length; let w = 0;
+    for (let t = 0; t < trials; t++) { draw(d, nb); const B = bd.concat(d.slice(0, nb)), x = score(a, B), y = score(b, B); w += x > y ? 1 : x === y ? .5 : 0; }
+    return w / trials;
+  }
+  // 今の自分に勝っている「2枚の組み合わせ」を数える
+  function beaten(h, bd) {
+    const me = score(h, bd), d = rest([...h, ...bd]); let n = 0, all = 0, top = -1;
+    for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++) { const s = pairScore(d[i], d[j], bd); all++; if (s > me) n++; if (s > top) top = s; }
+    return { n, all, top };
+  }
+  // 次の1枚でストレートになるカード
+  function straightOuts(h, bd) {
+    const has = B => { for (let i = 0; i < 3; i++) for (let j = i + 1; j < 4; j++) for (let a = 0; a < B.length - 2; a++) for (let b = a + 1; b < B.length - 1; b++) for (let c = b + 1; c < B.length; c++) { const k = cat(ev5(h[i], h[j], B[a], B[b], B[c])); if (k === 4 || k === 8) return true; } return false; };
+    if (has(bd)) return null;
+    return rest([...h, ...bd]).filter(c => has([...bd, c]));
+  }
+  // 次の1枚でストレート以上に「良くなる」カード
+  function bigOuts(h, bd) {
+    const now = cat(score(h, bd));
+    return rest([...h, ...bd]).filter(c => { const k = cat(score(h, [...bd, c])); return k >= 4 && k > now; });
+  }
+
+  /* ---------- ゲームの進行 ---------- */
+  const SB = 1, BB = 2, BUY = 200;
+  const pot = g => g.P.reduce((s, p) => s + p.total, 0);
+  const live = g => g.P.filter(p => !p.folded);
+  function create(n, cpus) {
+    return { v: 2, btn: Math.random() * n | 0, no: 0, P: Array.from({ length: n }, (_, i) => ({ ...(i ? cpus[i - 1] : { name: 'あなた' }), stack: BUY, net: 0 })) };
+  }
+  function put(p, x) { x = Math.min(x, p.stack); p.stack -= x; p.bet += x; p.total += x; if (!p.stack) p.allin = true; return x; }
+  function start(g, deck) {
+    const n = g.P.length; g.no++; g.btn = (g.btn + 1) % n;
+    if (!deck) { deck = rest([]); draw(deck, 52); }
+    g.deck = deck.slice(); g.cards = deck.slice(0, 4 * n + 5); g.board = []; g.st = 0; g.over = false; g.pend = null; g.result = null; g.endAt = -1; g.raises = 0; g.log = [];
+    for (const p of g.P) {
+      if (p.stack < BUY / 2) p.stack = BUY;
+      Object.assign(p, { bet: 0, total: 0, folded: false, allin: false, acted: false, last: '', top: null, hole: g.deck.splice(0, 4).sort((a, b) => b - a), from: p.stack });
+    }
+    const s = n === 2 ? g.btn : (g.btn + 1) % n, b = (s + 1) % n;
+    put(g.P[s], SB); put(g.P[b], BB); g.P[s].last = 'SB 1'; g.P[b].last = 'BB 2'; g.sbAt = s; g.bbAt = b;
+    g.cur = BB; g.lastR = BB; g.toAct = (b + 1) % n;
+    return g;
+  }
+  // ポットリミット: 上げられる最大 = いまの賭け額 +（コールしたあとのポット）
+  const maxTo = (potNow, cur, mine) => cur + potNow + (cur - mine);
+  function legal(g) {
+    const p = g.P[g.toAct], gap = g.cur - p.bet, call = Math.min(gap, p.stack), P = pot(g), all = p.bet + p.stack;
+    const potTo = maxTo(P, g.cur, p.bet), max = Math.min(potTo, all);
+    const min = Math.min(g.cur ? g.cur + g.lastR : BB, max);
+    const others = g.P.some(q => q !== p && !q.folded && !q.allin);
+    return { call, pot: P, min, max, potTo, half: Math.max(min, Math.min(max, g.cur + Math.round((P + gap) / 2))), canRaise: !p.acted && p.stack > gap && others };
+  }
+  const needs = (g, p) => !p.folded && !p.allin && (!p.acted || p.bet < g.cur);
+  function act(g, type, to) {
+    const i = g.toAct, p = g.P[i], L = legal(g), before = L.pot, owed = L.call;
+    if (type === 'raise' && !L.canRaise) type = 'call';
+    if (type === 'fold' && L.call === 0) type = 'call';
+    if (type === 'fold') { p.folded = true; p.last = 'フォールド'; }
+    else if (type === 'call') { put(p, L.call); p.last = L.call ? `コール ${L.call}` : 'チェック'; }
+    else {
+      to = Math.max(L.min, Math.min(L.max, Math.round(to)));
+      const inc = to - g.cur, first = g.cur === 0; put(p, to - p.bet);
+      if (inc >= g.lastR) { g.lastR = inc; g.P.forEach(q => { if (q !== p) q.acted = false; }); }
+      g.cur = to; g.raises++; p.last = first ? `ベット ${to}` : `レイズ ${to}`;
+    }
+    p.acted = true; if (p.allin && type !== 'fold') p.last += '（全部）';
+    g.log.push({ st: g.st, i, t: p.last, k: type, b: p.bet, q: before, c: owed }); // k=打ち方 b=出した合計 q=打つ前のポット c=払う額
+    g.toAct = -1;
+    if (live(g).length === 1) { g.pend = 'end'; g.endAt = g.board.length; return; } // endAt: 勝負がついた時の場の枚数
+    seek(g, i);
+  }
+  function seek(g, from) {
+    const n = g.P.length, able = live(g).filter(p => !p.allin);
+    if (!(able.length <= 1 && able.every(p => p.bet >= g.cur)))
+      for (let k = 1; k <= n; k++) { const j = (from + k) % n; if (needs(g, g.P[j])) { g.toAct = j; return; } }
+    g.pend = 'street';
+  }
+  function advance(g) {
+    if (g.st === 3) return settle(g);
+    const ended = g.pend === 'end'; // 1人を残して全員が降りても、練習のため場を5枚まで開いて手札を見せ合う
+    g.pend = null; g.st++; g.cur = 0; g.lastR = BB; g.raises = 0;
+    for (const p of g.P) { p.bet = 0; p.acted = false; if (!p.folded && !p.allin) p.last = ''; }
+    g.board.push(...g.deck.splice(0, g.st === 1 ? 3 : 1));
+    if (ended) g.pend = 'end'; else seek(g, g.btn);
+  }
+  function settle(g) {
+    const n = g.P.length, L = live(g), won = new Array(n).fill(0);
+    const tot = g.P.map(p => p.total).sort((a, b) => b - a), top = g.P.find(p => p.total === tot[0]);
+    const back = tot[0] - tot[1]; if (back > 0) { top.total -= back; top.stack += back; } // 誰も受けなかった分は返す
+    const P = pot(g), show = L.length > 1, hands = {};
+    g.P.forEach((p, i) => { hands[i] = best(p.hole, g.board); }); // 降りた人の手も見せる（チップの行き先には関係しない）
+    const lv = [...new Set(L.map(p => p.total))].sort((a, b) => a - b), pots = []; let prev = 0;
+    lv.forEach((v, k) => {
+      const last = k === lv.length - 1;
+      const amt = g.P.reduce((s, p) => s + (last ? p.total : Math.min(p.total, v)) - Math.min(p.total, prev), 0);
+      const el = g.P.map((p, i) => i).filter(i => !g.P[i].folded && g.P[i].total >= v); prev = v;
+      let w = el; if (show && el.length > 1) { const m = Math.max(...el.map(i => hands[i].s)); w = el.filter(i => hands[i].s === m); }
+      const order = w.slice().sort((a, b) => (a - g.btn - 1 + n) % n - (b - g.btn - 1 + n) % n), q = Math.floor(amt / w.length);
+      order.forEach((i, z) => won[i] += q + (z < amt - q * w.length ? 1 : 0)); pots.push({ amt, w });
+    });
+    g.P.forEach((p, i) => { p.stack += won[i]; p.net += won[i] - p.total; p.bet = 0; });
+    g.over = true; g.pend = null; g.toAct = -1; g.result = { show, hands, won, pots, pot: P, gain: g.P.map((p, i) => won[i] - p.total) };
+  }
+
+  /* ---------- 席（ポジション） ---------- */
+  const SEATS = { 2: ['BTN', 'BB'], 3: ['BTN', 'SB', 'BB'], 4: ['BTN', 'SB', 'BB', 'CO'], 5: ['BTN', 'SB', 'BB', 'HJ', 'CO'], 6: ['BTN', 'SB', 'BB', 'UTG', 'HJ', 'CO'], 7: ['BTN', 'SB', 'BB', 'UTG', 'LJ', 'HJ', 'CO'], 8: ['BTN', 'SB', 'BB', 'UTG', 'UTG+1', 'LJ', 'HJ', 'CO'] };
+  const pos = (g, i) => { const n = g.P.length; return SEATS[n][(i - g.btn + n) % n]; };
+  // そのラウンドで動く順番（席の番号の並び）
+  function order(g, st = g.st) { const n = g.P.length, s = st ? g.btn + 1 : g.bbAt + 1; return Array.from({ length: n }, (_, k) => (s + k) % n); }
+
+  // 最初の4枚の強さ（上位何%か）。hands.js の表から引く
+  const top = p => p.top ?? (p.top = HAND4.top(p.hole));
+  // 席と場面ごとの目安。n=人数 s=席 raises=上げた回数 limp=上げずに参加した人がいる in3=自分も一度上げている
+  function bounds(n, s, raises, limp, in3) {
+    const hu = n === 2, open = hu ? .8 : { BTN: .48, CO: .34, HJ: .26, LJ: .21, 'UTG+1': .18, UTG: n > 6 ? .16 : .2, SB: .36, BB: .2 }[s];
+    if (!raises) return { up: s === 'BB' ? (hu ? .35 : .18) : limp ? open * .7 : open, enter: s === 'SB' ? .55 : s === 'BB' ? 1 : limp ? open + .08 : open };
+    if (raises === 1) return { enter: hu ? .65 : { BTN: .26, CO: .2, BB: .36 }[s] || .16, up: hu ? .15 : .07 };
+    return { up: raises === 2 ? .05 : .03, enter: (raises === 2 ? .14 : .07) + (in3 ? .08 : 0) };
+  }
+  // 最初のラウンドの目安。enter=上位何%まで参加するか、up=上位何%まで上げるか
+  function range(g, i) {
+    const p = g.P[i], L = legal(g), need = L.call / (L.pot + L.call || 1);
+    const limp = g.P.some((q, j) => j !== i && !q.folded && q.acted && q.bet === BB), B = bounds(g.P.length, pos(g, i), g.raises, limp, p.bet > BB), up = B.up;
+    let enter = L.call || g.raises ? B.enter : 1;
+    if (g.raises && need < .27) enter += need < .15 ? .3 : .12; // 少ない額で続けられるなら広げる
+    return { enter: Math.min(1, enter), up, limp, need };
+  }
+
+  // 記録した1手を、打った順に組み立て直す。steps 回だけ進めたところで止める（省略すると最後まで）
+  // R: { n, b:ボタン, s:配る前の持ちチップ, d:カード（手札n人分と場5枚）, a:[[打ち方, 合計額]…] }
+  function replay(R, steps = Infinity, who) {
+    const n = R.n, g = { v: 2, btn: (R.b - 1 + n) % n, no: 0, P: Array.from({ length: n }, (_, i) => ({ ...(who ? who(i) : { name: 'P' + i }), stack: R.s[i], net: 0 })) };
+    start(g, R.d); let k = 0;
+    while (!g.over && k < steps) { if (g.toAct >= 0) { if (k >= R.a.length) break; act(g, R.a[k][0], R.a[k][1]); k++; } else advance(g); }
+    if (steps !== Infinity) while (!g.over && g.toAct < 0 && k < R.a.length) advance(g); // 次に打つ人の番まで場を開く
+    return g;
+  }
+
+  // 相手が強気なほど「強い手を持っている」と見積もる
+  const heat = g => g.st === 0 ? (g.cur > BB ? 2 : 1) : Math.min(3, 1 + g.raises);
+  function decide(g, trials = 260) {
+    const p = g.P[g.toAct], L = legal(g), r = Math.random, T = p.tight, A = p.aggr, size = () => r() < .55 ? L.potTo : L.half;
+    if (g.st === 0) {
+      const t = top(p), R = range(g, g.toAct), wide = .55 + (1 - T) * 1.1;
+      if (L.canRaise && t < R.up * (.6 + A * .8) && r() < .35 + A * .65) return ['raise', L.potTo];
+      return !L.call || t < R.enter * wide ? ['call'] : ['fold'];
+    }
+    const opp = live(g).length - 1, fair = 1 / (opp + 1), e = equity(p.hole, g.board, opp, trials, heat(g)), rel = e / fair;
+    const need = L.call / (L.pot + L.call);
+    if (!L.call) {
+      if (L.canRaise && (rel > 1.3 + T * .15 && r() < .35 + A * .55 || r() < A * .12)) return ['raise', size()];
+      return ['call'];
+    }
+    if (L.canRaise && e > Math.min(.88, Math.max(.56, fair * 1.7) + g.raises * .06) && r() < .3 + A * .5) return ['raise', size()];
+    if (e > need + T * .07 - .01) return ['call'];
+    return ['fold'];
+  }
+  return { RANK, SUIT, CAT, ev5, score, pairScore, best, free, cat, name, rest, draw, parse, pre, equity, known, versus, beaten, straightOuts, bigOuts, SB, BB, BUY, pot, live, create, start, maxTo, legal, act, advance, pos, order, top, bounds, range, heat, decide, replay };
+})(typeof HAND4 === 'undefined' ? require('./hands.js') : HAND4);
+if (typeof module !== 'undefined') module.exports = PLO;
