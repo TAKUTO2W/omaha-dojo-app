@@ -35,7 +35,7 @@ nav a[aria-current]{background:var(--red);color:#fff}
 #play{background:var(--rail);color:#fff}
 #play .in{display:grid;gap:14px 18px;padding-block:14px 28px;align-items:start}
 @media(min-width:1040px){#play .in{grid-template-columns:minmax(0,1fr) 350px}#coach{grid-row:1/3;grid-column:2}}
-.table{--w0:128px;--cy:252px;--ry:186px;position:relative;height:590px;font-variant-numeric:tabular-nums}
+.table{--w0:128px;--cy:252px;--ry:186px;position:relative;container-type:inline-size;height:590px;font-variant-numeric:tabular-nums}
 .felt{position:absolute;inset:34px 34px 62px;border-radius:50%;background:radial-gradient(#c9293a,#a31a28);border:16px solid #2c060d;box-shadow:inset 0 0 0 3px #e8737e,0 0 0 3px #7a2634}
 .mid,.seat,.bet{position:absolute;transform:translate(-50%,-50%);left:calc(50% + var(--x,0)*(50% - var(--w0)/2));top:calc(var(--cy) + var(--y,0)*var(--ry))}
 .mid{display:grid;justify-items:center;gap:8px;margin-top:-14px}
@@ -49,11 +49,14 @@ nav a[aria-current]{background:var(--red);color:#fff}
 .ps{background:#8a2233;color:#fff;border-radius:6px;padding:1px 6px;font-size:13px;font-weight:900;line-height:1.35}.ps.BTN{background:#fff;color:#22090f}.ps.SB,.ps.BB{background:#2450c8}
 .st{display:flex;justify-content:center;align-items:flex-end;gap:6px;font-size:23px;font-weight:900;line-height:1.1}.st small{font-size:13px;font-weight:700;color:#ffc9cf}
 .pile{width:20px;height:calc(var(--k)*4px);border-radius:3px;background:repeating-linear-gradient(to top,#ffd23c 0 3px,#8a5a00 3px 4px);align-self:center;flex:none}
-.last{min-height:22px;margin-top:3px;font-size:14px;font-weight:900;border-radius:99px;padding:1px 10px;white-space:nowrap}.last:empty{visibility:hidden}.last.c1{background:#fff;color:#22090f}.last.c2{background:var(--yel);color:#22090f}.last.c0{background:#1d0509;color:#ffc9cf}
-.bet{background:#0006;border-radius:99px;padding:1px 10px 1px 6px;font-weight:900;display:flex;align-items:center;gap:5px}.bet::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--yel);border:3px dashed #8a5a00}
+.last{min-height:22px;margin-top:3px;font-size:14px;font-weight:900;border-radius:99px;padding:1px 10px;white-space:nowrap}.last:empty{visibility:hidden}.last b{font-size:21px;line-height:1.2}.last i{font-style:normal;font-size:12px}.last em{display:none;font-style:normal}
+/* 賭けた額は1か所に大きく出す。広い時は場のチップ、せまい時は名前の下の札 */
+@container (min-width:780px){.table .bet{display:flex}.last.onchip b{display:none}}@container (max-width:779.9px){.last.allin span,.last.allin i{display:none}.last.allin em{display:inline}}
+.last.c1{background:#fff;color:#22090f}.last.c2{background:var(--yel);color:#22090f}.last.c0{background:#1d0509;color:#ffc9cf}
+.bet{background:#1d0509e6;border:2px solid var(--yel);border-radius:99px;padding:1px 13px 1px 6px;font-size:26px;line-height:1.25;font-weight:900;display:none;align-items:center;gap:7px;z-index:20}.bet::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--yel);border:4px dashed #8a5a00;flex:none}
 .turn .plate{border-color:var(--yel);box-shadow:0 0 0 3px var(--yel)}.fold .fan{opacity:.3}.fold .plate{background:#3a151c;color:#e2bfc4}.over .fold .fan{opacity:1;filter:brightness(.72)}.over #me.fold .cs{opacity:.75}.win .plate{background:var(--yel);color:#22090f;border-color:#fff}.win .st small{color:#5b3a00}
 #me{width:min(100%,330px);top:auto;bottom:0;transform:translateX(-50%)}#me .c{--w:clamp(54px,8vw,70px)}#me .cs{gap:6px}#me .plate{width:auto;min-width:210px;display:flex;gap:14px;justify-content:center;align-items:center;margin-top:-4px;padding-inline:12px}#me .st{font-size:26px}#me.fold .cs{opacity:.5}
-@media(max-width:700px){.table{--w0:84px;--cy:268px;--ry:212px;height:596px;margin-inline:-6px;scroll-margin-top:6px}.felt{inset:36px 26px 60px;border-width:10px;border-radius:46%/40%}.bet{display:none}.fan .c{--w:27px;padding:2px 0 0 2px}.who{font-size:13px;gap:3px}.ps{padding:1px 4px}.st{font-size:20px;gap:4px}.pile{width:14px}.seat:not(#me) .st small{display:none}.last{font-size:13px;padding-inline:7px}#pot{font-size:18px}}
+@media(max-width:700px){.table{--w0:84px;--cy:268px;--ry:212px;height:596px;margin-inline:-6px;scroll-margin-top:6px}.felt{inset:36px 26px 60px;border-width:10px;border-radius:46%/40%}.fan .c{--w:27px;padding:2px 0 0 2px}.who{font-size:13px;gap:3px}.ps{padding:1px 4px}.st{font-size:20px;gap:4px}.pile{width:14px}.seat:not(#me) .st small{display:none}.last{font-size:12px;padding-inline:7px}#pot{font-size:18px}}
 #ord{margin-top:12px;font-size:14px}#ord p{margin:6px 0 0}#ord ol{display:flex;flex-wrap:wrap;gap:5px;list-style:none;margin:0;padding:0;align-items:center}#ord li{border:2px solid #7a2634;border-radius:8px;padding:2px 7px;font-weight:900;font-size:13px}#ord li.o{opacity:.4;text-decoration:line-through}#ord li.i{background:#fff;color:#22090f;border-color:#fff}#ord li.n{border-color:var(--yel);box-shadow:0 0 0 2px var(--yel)}#ord li:first-child{border:0;padding-left:0}
 #acts{min-height:118px;margin-top:10px;scroll-margin-top:8px}@media(max-width:1039px){#acts{min-height:58px}}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -246,11 +249,13 @@ function go(t){
 function next(){S.wait=false;loop();go2('table')}
 function skip(){clearTimeout(tm);S.wait=false;while(!S.g.over)tick();loop();go2('table')}
 const GAP={2:180,4:90,6:66,8:56},xy=(i,n)=>{const a=(i?90+GAP[n]+(n>2?(i-1)*(360-2*GAP[n])/(n-2):0):90)*Math.PI/180;return '--x:'+Math.cos(a).toFixed(3)+';--y:'+Math.sin(a).toFixed(3)};
+// チップの置き場所。場の5枚と名前の札をよける
+const chip=(i,n)=>{const[x,y]=xy(i,n).match(/-?[\d.]+/g).map(Number),low=y>.3;return '--x:'+(x*(Math.abs(y)<.2?.655:n===8&&!low?.665:.6)).toFixed(3)+';--y:'+(y*(!i?.6:low?(n===8?.98:1.2):y<-.9?.56:n===8?.42:.55)).toFixed(3)};
 function seat(i,use){
   const g=S.g,p=g.P[i],r=g.result,w=r&&r.won[i]>0,ps=X.pos(g,i),me=!i,k=Math.max(1,Math.min(6,Math.ceil(p.stack/70)));
   const t=w?(r.gain[i]>0?'＋':'')+r.gain[i]:p.folded?'降りた':p.last,tc=w||/レイズ|ベット/.test(t)?'c2':p.folded?'c0':'c1';
   const cards=me?'<span class="cs">'+p.hole.map(c=>one(c,use.includes(c)?'use':'')).join('')+'</span>':'<span class="fan">'+(r?p.hole.map(c=>one(c,use.includes(c)?'use':'')).join(''):'<span class="c back"></span>'.repeat(4))+'</span>';
-  return '<div class="seat '+(g.toAct===i&&!S.wait?'turn ':'')+(p.folded?'fold ':'')+(w?'win':'')+'" '+(me?'id="me"':'style="'+xy(i,g.P.length)+'"')+'>'+cards+'<div class="plate"><div class="who"><span class="ps '+ps+'" title="'+K.seat(g,i)[0]+'">'+ps+'</span><b>'+p.name+'</b></div><div class="st"><i class="pile" style="--k:'+(p.stack?k:0)+'"></i>'+p.stack+'<small>'+Math.round(p.stack/X.BB)+'BB</small></div></div><span class="last '+tc+'">'+t+'</span></div>'+(p.bet&&!r?'<span class="bet" style="'+xy(i,g.P.length).replace(/(x|y):(-?[\d.]+)/g,(_,k,v)=>k+':'+(v*(k==='x'?.665:me?.6:.58)).toFixed(3))+'">'+p.bet+'</span>':'');
+  return '<div class="seat '+(g.toAct===i&&!S.wait?'turn ':'')+(p.folded?'fold ':'')+(w?'win':'')+'" '+(me?'id="me"':'style="'+xy(i,g.P.length).replace(/y:(.*)$/,(m,y)=>m+';z-index:'+Math.round(5-5*y))+'"')+'>'+cards+'<div class="plate"><div class="who"><span class="ps '+ps+'" title="'+K.seat(g,i)[0]+'">'+ps+'</span><b>'+p.name+'</b></div><div class="st"><i class="pile" style="--k:'+(p.stack?k:0)+'"></i>'+p.stack+'<small>'+Math.round(p.stack/X.BB)+'BB</small></div></div><span class="last '+tc+(p.bet&&!r?' onchip':'')+(/全部/.test(t)?' allin':'')+'">'+String(t).replace(/(.*?)([＋−-]?\d+)(.*)/,(_,a,n,z)=>'<span>'+a+'</span>'+(z?'<em>全部 </em>':'')+'<b>'+n+'</b>'+(z?'<i>'+z+'</i>':''))+'</span></div>'+(p.bet&&!r?'<span class="bet" style="'+chip(i,g.P.length)+'">'+p.bet+'</span>':'');
 }
 function draw(){
   const g=S.g,r=g.result,me=g.P[0];let bst=null,use=[],bu=[];
