@@ -202,7 +202,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j]
 /* ---- 保存 ---- */
 const KEY='omaha-dojo-v1';
 const CPU=[{name:'ケン',tight:.8,aggr:.35,say:'堅い'},{name:'ミナ',tight:.15,aggr:.3,say:'よく参加'},{name:'ゴウ',tight:.35,aggr:.9,say:'強気'},{name:'サチ',tight:.5,aggr:.55,say:'バランス'},{name:'リク',tight:.3,aggr:.6,say:'勝負好き'},{name:'ハル',tight:.65,aggr:.75,say:'慎重で強気'},{name:'ユイ',tight:.2,aggr:.5,say:'広く参加'}];
-let S={n:4,coach:true,fast:false,step:true,wait:false,g:null,dec:[],hands:0,good:0,all:0,q:{},best:0,cat:'scene',d:{},rec:[]};
+let S={n:6,coach:true,fast:false,step:true,wait:false,g:null,dec:[],hands:0,good:0,all:0,q:{},best:0,cat:'scene',d:{},rec:[]};
 const A=LAB({X,K,$,one,cs,txt,pct,SN,CPU,save:()=>save()}); // 分析ページ（lab.js）
 let mine='',Y=null;const save=()=>{try{const t=JSON.stringify(S);localStorage.setItem(KEY,t);mine=t}catch(e){}Y?.touch()};
 
@@ -528,7 +528,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/
   if(!$('v-quiz').hidden&&Q?.cur&&/^[1-4]$/.test(e.key))answer(e.key-1)});
 function boot(d){
   let o=d&&d.g?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-  if(o&&typeof o==='object')S={...S,...o};if(!GAP[S.n])S.n=4;if(!(S.cat==='mix'||CATS[S.cat])||o&&!o.d)S.cat='scene';S.d=S.d||{};S.rec=S.rec||[];
+  if(o&&typeof o==='object')S={...S,...o};if(!GAP[S.n]||S.n===4&&!S.n6)S.n=6;S.n6=1; /* 前の初期値の4人は、1回だけ6人に変える */if(!(S.cat==='mix'||CATS[S.cat])||o&&!o.d)S.cat='scene';S.d=S.d||{};S.rec=S.rec||[];
   A.load(S.hist);delete S.hist;A.bind(S);
   $('nsel').value=S.n;$('cch').checked=S.coach;$('fst').checked=S.fast;$('stp').checked=S.step;
   $('nsel').onchange=e=>{const net=S.g.P[0].net-(S.g.over?0:S.g.P[0].total);S.n=+e.target.value;fresh(net)};
