@@ -66,7 +66,7 @@ nav a[aria-current]{background:var(--red);color:#fff}
 #coach h2{font-size:20px;margin-bottom:8px}#coach p{font-size:15px;margin-bottom:.6em}
 .bar{position:relative;height:26px;background:var(--soft);border-radius:6px;margin:4px 0 2px}.bar>i{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:6px}.bar>u{position:absolute;top:-5px;bottom:-5px;width:4px;background:var(--ink);margin-left:-2px}
 .cap{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
-.j .tip{font-size:18px}#syl{color:#fff;display:inline-flex;align-items:center;min-height:44px}
+.j .tip{font-size:18px}.j .tip.same{background:var(--soft);color:var(--ink)}#syl{color:#fff;display:inline-flex;align-items:center;min-height:44px}
 .tip{background:var(--yel);color:#22090f;border-radius:10px;padding:10px 12px;font-weight:700}
 .j{border-top:1px solid var(--line);padding:12px 0 4px}.j h3{font-size:17px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-bottom:6px}.j:first-child{border:0;padding-top:0}
 .v{border-radius:8px;padding:3px 10px;font-size:16px;color:#fff;background:#08713a}.v.v1{background:var(--yel);color:#22090f}.v.v0{background:#b0122a}
@@ -239,7 +239,7 @@ function loop(){
 }
 const narrow=()=>innerWidth<1040,go2=(id)=>{if(narrow())$(id).scrollIntoView({block:'start'})};
 function go(t){
-  if(!hint)return;const g=S.g,j=K.judge(g,hint,t,rto);j.real=K.real(g);j.n=X.live(g).length-1;
+  if(!hint)return;const g=S.g,j=K.judge(g,hint,t,rto);j.best=j.better||K.label(hint,g.cur)+(hint.rec==='raise'&&t!=='raise'?' '+(g.st?hint.L.half+'〜':'')+hint.L.max:'');j.same=!j.better&&hint.rec===t;j.real=K.real(g);j.n=X.live(g).length-1;
   X.act(g,t,rto);j.a=g.P[0].last;S.dec.push(j);S.all++;if(j.v===2)S.good++;
   S.wait=S.step;loop();if(S.wait)go2('acts');
 }
@@ -279,7 +279,7 @@ function acts(){
   if(L.canRaise){const s=v=>{rto=v;$('rg').value=v;lab()};$('b0').onclick=()=>s(L.min);$('b1').onclick=()=>s(L.half);$('b2').onclick=()=>s(L.max);$('rg').oninput=e=>{rto=+e.target.value;lab()}}
 }
 const VN=['見直し','まずまず','良い'];
-const card=(d,over)=>'<div class="j"><h3><span class="v v'+d.v+'">'+VN[d.v]+'</span>'+ST[d.st]+'：'+d.a+'</h3>'+(d.better?'<p class="tip">おすすめ：<b>'+d.better+'</b></p>':'')+d.w.map(x=>'<p>'+x+'</p>').join('')+(over?'<p><b>答え合わせ</b>　この時の相手'+d.n+'人の本当の手札で計算すると、勝率は<b>'+pct(d.real)+'</b>でした。</p>':'')+'</div>';
+const card=(d,over)=>'<div class="j"><h3><span class="v v'+d.v+'">'+VN[d.v]+'</span>'+ST[d.st]+'：'+d.a+'</h3>'+(d.better||d.best?'<p class="tip'+(d.same?' same':'')+'">おすすめ：<b>'+(d.better||d.best)+'</b>'+(d.same?'（あなたの手と同じ）':d.better?'':'（今の手でも十分）')+'</p>':'')+d.w.map(x=>'<p>'+x+'</p>').join('')+(over?'<p><b>答え合わせ</b>　この時の相手'+d.n+'人の本当の手札で計算すると、勝率は<b>'+pct(d.real)+'</b>でした。</p>':'')+'</div>';
 const LIM='<p class="note">判定はこのアプリの計算による目安です。相手の手札は見ずに、打った時点で分かることだけで決めています。</p>';
 function flow(){const g=S.g;return g.log.length?'<details><summary>この手の流れ</summary>'+ST.map((s,k)=>{const l=g.log.filter(x=>x.st===k);return l.length?'<p><b>'+s+'</b>　'+l.map(x=>X.pos(g,x.i)+' '+g.P[x.i].name+'「'+x.t+'」').join('、')+'</p>':''}).join('')+'</details>':''}
 function coach(bst){
@@ -299,13 +299,10 @@ function coach(bst){
     const b=g.board;h='<h2>'+(b.length?X.name(bst.s):'最初の4枚')+'</h2>';
     if(!b.length)h+='<ul style="font-size:15px;margin-bottom:10px">'+K.shape(me.hole).map(x=>'<li>'+x+'</li>').join('')+'</ul>';
     else{h+='<p>'+K.warn(b,bst.s,X.beaten(me.hole,b))+'</p>';if(b.length<5){const o=X.bigOuts(me.hole,b).length;if(o)h+='<p>次の1枚でストレート以上に伸びるカード：<b>'+o+'枚</b>（約'+pct(o/(48-b.length))+'）</p>'}}
-    if(hint){const x=hint,L=x.L,bar=(a,m)=>'<div class="bar"><i style="width:'+a*100+'%"></i><u style="left:'+Math.min(99,m*100)+'%"></u></div>',T=v=>'上位'+Math.max(1,Math.round(v*100))+'%';let why;
+    if(hint){const x=hint,L=x.L,bar=(a,m)=>'<div class="bar"><i style="width:'+a*100+'%"></i><u style="left:'+Math.min(99,m*100)+'%"></u></div>',T=v=>'上位'+Math.max(1,Math.round(v*100))+'%'; // 打つ前は材料の数字だけ。おすすめは打った後の card で出す
       if(x.pre){const free=!L.call,lim=free?x.r.up:x.r.enter;
-        h+='<div class="cap"><span>強さ '+T(x.t)+'</span><span>'+(free?'上げる':'参加の')+'目安 '+T(lim)+'まで</span></div>'+bar(1-x.t,1-lim)+'<p class="note">赤い棒が黒い線を超えていれば、目安に入っています。目安は'+X.pos(g,0)+'の席と、ここまでの賭け方で変わります。</p>';
-        why=x.rec==='fold'?'この席の目安に届いていません。':x.rec==='raise'?'上げる目安に入る強い手札です。':free?'タダで場の3枚を見られます。':'参加の目安に入っています。'}
-      else{h+='<div class="cap"><span>勝率 約'+pct(x.e)+'</span><span>'+(L.call?'必要な勝率 '+pct(x.need):'平均 '+pct(x.fair))+'</span></div>'+bar(x.e,L.call?x.need:x.fair)+'<p class="note">相手'+x.opp+'人の手札を仮に置いた見積もり。賭けられた分だけ強めに見ています。</p>';
-        why=x.rec==='fold'?'必要な勝率に届いていません。':x.rec==='call'?(L.call?'払う額に見合う勝率があります。':'無理に賭けず、ただで次を見ます。'):'平均よりかなり有利です。'}
-      h+='<p class="tip">おすすめ：'+K.label(x,g.cur)+'。'+why+'</p>';
+        h+='<div class="cap"><span>強さ '+T(x.t)+'</span><span>'+(free?'上げる':'参加の')+'目安 '+T(lim)+'まで</span></div>'+bar(1-x.t,1-lim)+'<p class="note">赤い棒が黒い線を超えていれば、目安に入っています。目安は'+X.pos(g,0)+'の席と、ここまでの賭け方で変わります。</p>';}
+      else{h+='<div class="cap"><span>勝率 約'+pct(x.e)+'</span><span>'+(L.call?'必要な勝率 '+pct(x.need):'平均 '+pct(x.fair))+'</span></div>'+bar(x.e,L.call?x.need:x.fair)+'<p class="note">相手'+x.opp+'人の手札を仮に置いた見積もり。賭けられた分だけ強めに見ています。</p>';}
       if(L.canRaise)h+='<details><summary>上限 '+L.potTo+' の計算</summary><p>今の賭け額 '+g.cur+' ＋（ポット '+L.pot+' ＋ コール '+(g.cur-me.bet)+'）＝ <b>'+L.potTo+'</b>'+(L.max<L.potTo?'。持ち分が足りないので実際は '+L.max+' まで。':'')+'</p></details>'}
   }
   if(!r&&D.length)h+=(hint||S.step?'<details><summary>この手のここまでの判定（'+D.length+'）</summary>'+D.map(d=>card(d)).join('')+'</details>':card(lastD));
