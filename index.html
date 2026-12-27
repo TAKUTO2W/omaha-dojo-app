@@ -161,6 +161,9 @@ ul{margin:0;padding-left:1.2em}
 .stack{display:flex;height:58px;border-radius:8px;overflow:hidden;margin:12px 0;color:#22090f;font-weight:700;font-size:13px;line-height:1.25;text-align:center}.stack div{display:grid;place-content:center;overflow:hidden}
 .fld{display:grid;grid-template-columns:minmax(0,1fr) 4em;gap:0 10px;margin-bottom:6px;font-weight:700}.fld input{grid-column:1/-1;width:100%;height:40px;accent-color:var(--yel)}.fld output{text-align:right}
 .cases{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}.cases p{font-size:15px;margin-top:8px}
+.road{list-style:none;margin:18px 0 0;padding:0;counter-reset:r}.road li{counter-increment:r;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.road li::before{content:counter(r);font:400 34px/1 "Dela Gothic One",sans-serif;color:var(--red);text-align:center}.road h3{margin:0}.road p{margin:2px 0 0;font-size:15px}.road .row a,.road .row button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:10px;font-size:15px;font-weight:700;color:inherit;text-decoration:none;background:var(--bg)}.road .row a:hover{background:var(--soft)}.road small{display:block;color:var(--mute);font-weight:700}@media(max-width:800px){.road li{grid-template-columns:40px minmax(0,1fr)}.road .row{grid-column:1/-1}}
+.ai{display:grid;grid-template-columns:24px minmax(0,15em) auto auto minmax(80px,1fr) 3em;gap:4px 14px;align-items:center;border-top:1px solid var(--line);padding:9px 0;font-size:15px}.ai>b:first-child{font-size:22px;line-height:1;text-align:center}.ai .bar{height:20px;margin:0}.ai>:last-child{text-align:right;font-weight:900}.ai strong{line-height:1.35}@media(max-width:800px){.ai{grid-template-columns:24px auto minmax(0,1fr) 3em}.ai strong{grid-column:2/5}.ai .cs{grid-row:2;grid-column:2}.ai .cs+.cs{grid-column:3/5}.ai .bar{grid-row:3;grid-column:2/4}.ai>:last-child{grid-row:3;grid-column:4}}
+.feltbox .pk3 button{color:#22090f;background:#fff;border-color:#fff}.feltbox .pk3 [aria-pressed=true]{background:var(--yel);border-color:var(--yel)}.pk3{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.pk3 [aria-pressed=true]{background:var(--yel);color:#22090f;border-color:var(--yel)}.srcs{padding-left:1.2em}.srcs li{margin-bottom:8px;font-size:15px}.srcs a,.les p a{color:inherit;font-weight:700}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px 28px;margin:0}dt{font-weight:900}dd{margin:0;font-size:15px}
 @media(max-width:600px){header h1{font-size:22px}nav{width:100%}nav a{flex:1;padding:0 6px}header p{flex-basis:100%;order:3}.stat{grid-template-columns:7em minmax(0,1fr) 5.6em}}
 @media(prefers-reduced-motion:no-preference){.c{transition:transform .15s}}
@@ -178,7 +181,7 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14p
  <div><div class="table" id="table"><div class="felt"></div><div id="snd"><button data-k="bgm">BGM</button><button data-k="se">効果音</button><button data-k="vo">声</button></div><button id="newt"></button><div class="mid"><div id="pot"></div><div id="board"></div></div><div id="seats"></div></div>
   <div id="acts" aria-live="polite"></div><div id="ord"></div></div>
  <aside id="coach" aria-label="コーチと判定" aria-live="polite"></aside>
- <div class="row set"><label>人数 <select id="nsel"><option value="2">2人</option><option value="4">4人</option><option value="6">6人</option><option value="8">8人</option></select></label><label>敵の強さ <select id="lvsel"><option value="1">やさしい</option><option value="2">ふつう</option><option value="3">つよい</option></select></label><label><input type="checkbox" id="stp">1手ごとに止めて解説</label><label><input type="checkbox" id="cch">打つ前にヒント</label><label><input type="checkbox" id="fst">CPUを速く</label><span id="net"></span><label>BGMの曲 <select id="tunesel"><option value="0">ラウンジ</option><option value="1">ボサノバ</option><option value="2">ローファイ</option></select></label><label>声 <select id="vksel"><option value="0">やさしい声</option><option value="1">低い声</option><option value="2">元気な声</option><option value="3">色っぽい声</option></select></label><label>効果音 <select id="volsel"><option value="0">小</option><option value="1">中</option><option value="2">大</option></select></label><button id="zero">成績をリセット</button><a id="syl" href="#lab" hidden>端末をつなぐ</a></div>
+ <div class="row set"><label>人数 <select id="nsel"><option value="2">2人</option><option value="4">4人</option><option value="6">6人</option><option value="8">8人</option></select></label><label>敵の強さ <select id="lvsel"><option value="1">やさしい</option><option value="2">ふつう</option><option value="3">つよい</option></select></label><label>お題 <select id="thsel"></select></label><label><input type="checkbox" id="stp">1手ごとに止めて解説</label><label><input type="checkbox" id="cch">打つ前にヒント</label><label><input type="checkbox" id="fst">CPUを速く</label><span id="net"></span><label>BGMの曲 <select id="tunesel"><option value="0">ラウンジ</option><option value="1">ボサノバ</option><option value="2">ローファイ</option></select></label><label>声 <select id="vksel"><option value="0">やさしい声</option><option value="1">低い声</option><option value="2">元気な声</option><option value="3">色っぽい声</option></select></label><label>効果音 <select id="volsel"><option value="0">小</option><option value="1">中</option><option value="2">大</option></select></label><button id="zero">成績をリセット</button><a id="syl" href="#lab" hidden>端末をつなぐ</a><p id="thn" role="status" style="flex-basis:100%;margin:0;min-height:1.65em"></p></div>
 </div></div></section>
 
 <section id="v-quiz" hidden><div id="quiz"><div class="in"><h2>クイズ</h2><div id="cats"></div><div id="qz"></div></div></div></section>
@@ -186,7 +189,9 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14p
 <section id="v-lab" hidden><div id="lab"><div class="in"><h2>分析</h2><nav id="lab-t" aria-label="分析の種類"></nav><div id="lab-b"></div><section id="sy" hidden aria-label="端末をつなぐ"></section></div></div></section>
 
 <section id="v-learn" hidden>
-<div class="in"><div class="toc"><a href="#two-three">2枚と3枚</a><a href="#pot-limit">賭けの上限</a><a href="#start-hands">最初の4枚</a><a href="#nuts">ナッツ</a><a href="#wrap">ラップ</a><a href="#habits">上達のコツ</a><a href="#words">用語</a></div></div>
+<div class="in"><div class="toc"><a href="#road">上達の道順</a><a href="#two-three">2枚と3枚</a><a href="#pot-limit">賭けの上限</a><a href="#start-hands">最初の4枚</a><a href="#nuts">ナッツ</a><a href="#wrap">ラップ</a><a href="#spr">残りの深さ</a><a href="#many">人数</a><a href="#faces">場の顔</a><a href="#plan">賭ける計画</a><a href="#chance">相手が持つ割合</a><a href="#habits">上達のコツ</a><a href="#words">用語</a><a href="#src">参考</a></div></div>
+<section class="les" id="road"><div class="in"><h2>上達の道順</h2>
+<p>海外の講座とコーチの動画を見比べて、多くに共通していた順番にまとめました。<b>1つ読んだら、すぐ同じ場面を続けて打つ</b>のがいちばん身につく練習です。</p><ol class="road" id="rd"></ol></div></section>
 <section class="les" id="two-three"><div class="in two"><div><h2>手札から2枚、場から3枚</h2>
 <p>テキサスホールデムは7枚から好きな5枚を選びます。オマハは違います。<b>手札は必ず2枚だけ</b>使います。1枚でも、3枚でもいけません。</p>
 <p>場にスペードが4枚あっても、手札のスペードが1枚ならフラッシュになりません。最初にいちばん間違えやすいところです。</p>
@@ -210,6 +215,29 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14p
 <p>ホールデムのストレート待ちは多くて8枚。オマハでは13枚、17枚、20枚の待ちができます。20枚あれば、残り2枚でおよそ7割完成します。</p>
 <p>ただし、完成しても一番上のストレートでなければ負けることがあります。枚数だけでなく「ナッツになる枚数」も見ます。</p></div>
 <div class="feltbox"><div class="row" id="wsel"></div><div id="wout" style="margin-top:16px"></div></div></div></section>
+<section class="les" id="spr"><div class="in"><div class="two"><div><h2>残りの深さで、同じ手の答えが変わる</h2>
+<p>残りチップがポットの何倍あるか。この倍率を<b>SPR</b>（スタック・ポット・レシオ）と呼びます。オマハでは、賭ける前にまずこれを見ます。</p>
+<p>ポットいっぱいの賭けは、1回で1倍、2回で4倍、3回で13倍まで入ります。3倍ずつふくらむので、「まだ遠い」と思った全部の勝負がすぐに来ます。</p>
+<p>浅い時はワンペアでも勝負になり、深い時は「最強の手」だけが全部を入れてきます。だから<b>同じセットでも、浅ければ全部、深ければ1回で止める</b>という差が出ます。</p></div>
+<div class="feltbox"><div class="fld"><label for="sp1">フロップのポット</label><output id="sp1o"></output><input type="range" id="sp1" min="4" max="100" step="2" value="22"></div><div class="fld"><label for="sp2">残りチップ（少ない方）</label><output id="sp2o"></output><input type="range" id="sp2" min="10" max="400" step="2" value="88"></div><p id="spo" role="status"></p></div></div>
+<h3 style="margin-top:28px">この深さで、全部入れてよい手</h3><p>棒は、その深さで全部入れてくる相手への勝率。黒い線は、必要な勝率です。○は入れてよい、△はぎりぎり、×は入れない。</p><div id="spl"></div></div></section>
+<section class="les" id="many"><div class="in"><h2>人数が増えると、強さの順番が入れ替わる</h2>
+<p>相手1人なら強いAのペアも、5人で見ると普通の手になります。人数が多い時は「最後に最強になれるか」だけで選びます。</p>
+<div class="pk3" id="mns" role="group" aria-label="相手の人数"></div><div id="mnl"></div><p class="note">相手は上位半分の手札で参加し、最後まで見せ合った場合の計算です。黒い線は平均の勝率。</p></div></section>
+<section class="les" id="faces"><div class="in"><h2>場の顔を見てから、賭けるか決める</h2>
+<p>最初の4枚で上げた人が、いつもフロップで賭けるわけではありません。場の3枚が誰の手札に合うかで、賭ける回数を大きく変えます。</p><div class="cases" id="fcs"></div>
+<h3 style="margin-top:30px">ボタンが賭ける割合</h3><p>最初に上げたボタンに、大ブラインドの1人だけがコールした場面です。</p><div id="fcb"></div><p class="note">SolvePoker が公開している計算（6人・残りは大ブラインド100個分）。実際には、手札ごとに賭けるかを決めます。</p></div></section>
+<section class="les" id="plan"><div class="in"><h2>賭ける前に「何回賭ける手か」を決める</h2>
+<p>フロップで1回賭けると、残りはターンとリバーの2回。最初に回数を決めておくと、途中で迷ってコールする損が減ります。</p><div class="cases">
+<div><h3>3回賭ける手</h3><p>今も最強で、もっと強くなれる手。最強になる枚数の多い、大きな待ち。相手に払わせるために、最初から大きく賭けます。</p></div>
+<div><h3>1〜2回の手</h3><p>一番下のセットや、上のツーペア。弱い手に払わせたら、上げ返された所で止まります。</p></div>
+<div><h3>0〜1回の手</h3><p>ワンペアや2番目の待ち。ポットを小さくしたまま、安く次のカードを見ます。</p></div>
+<div><h3>リバーは「8割」で決める</h3><p>コールしてくる手に8割勝てるなら、ポットいっぱい。7割強なら半分。それより低ければチェックが目安です。</p></div>
+<div><h3>待ちは、外れた時まで考える</h3><p>「次に外れて、また大きく賭けられたら？」に答えがないなら、今降りる方が安く済みます。</p></div>
+<div><h3>弱気な相手の急な大きい賭け</h3><p>低い額の対戦では、リバーの大きな賭けやレイズは本物が多め。最強に近い手でなければ降ります。</p></div></div></div></section>
+<section class="les" id="chance"><div class="in"><h2>相手は、どのくらい持っているのか</h2>
+<p>「いるかもしれない」を数字にすると、怖がりすぎも油断も減ります。相手1人が、ランダムな4枚で持っている割合です。</p><div id="chl2"></div>
+<p style="margin-top:16px">自分がそのカードを持つと、相手の分が減ります。これが<b>ブロッカー</b>です。ただし使うのは最後。<b>相手が1人で、降りてくれる人</b>の時だけ、はったりの後押しになります。</p></div></section>
 <section class="les" id="habits"><div class="in"><h2>上達のコツ</h2><div class="cases">
 <div><h3>後から動ける席で多く遊ぶ</h3><p>ディーラーボタン（D）の席は、最初のラウンド以外は最後に動けます。相手の動きを見てから決められるので、同じ手札でも有利です。</p></div>
 <div><h3>Aのペアだけで突っ走らない</h3><p>最初の時点ではA・Aが最強の核です。それでも場が開いた後のワンペアは、オマハではすぐに追い越されます。</p></div>
@@ -218,9 +246,10 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14p
 <div><h3>逆転の道も持って戦う</h3><p>今の役に加えて「もっと強くなる待ち」があると、同じ役の相手に一方的に勝てます。これをフリーロールと呼びます。</p></div>
 <div><h3>ブロッカーに気づく</h3><p>ハートが3枚の場で自分がA♥を持っていれば、相手は最強のフラッシュを持てません。相手の役を消すカードです。</p></div></div></div></section>
 <section class="les" id="words"><div class="in"><h2>用語</h2><dl id="dl"></dl></div></section>
+<section class="les" id="src"><div class="in"><h2>参考にした動画と記事</h2><p>内容を読み比べて、共通していた考え方を自分たちの言葉でまとめました。勝率と割合は、断りのある所をのぞき、この道場で計算し直した数字です。</p><ul class="srcs" id="srl"></ul></div></section>
 </section>
 </main>
-<script src="hands.js"></script><script src="engine.js"></script><script src="coach.js"></script><script src="scenes.js"></script><script src="solver.js"></script><script src="review.js"></script><script src="lab.js"></script><script src="sync.js"></script><script src="sound.js"></script><script src="faces.js"></script>
+<script src="hands.js"></script><script src="engine.js"></script><script src="coach.js"></script><script src="scenes.js"></script><script src="pro.js"></script><script src="solver.js"></script><script src="review.js"></script><script src="lab.js"></script><script src="sync.js"></script><script src="sound.js"></script><script src="faces.js"></script>
 <script>{
 const X=PLO,K=COACH,D=DRILL,$=i=>document.getElementById(i),pr=X.parse,pct=K.pct,R=n=>Math.random()*n|0,pickOf=a=>a[R(a.length)];
 const SN=['スペード','ハート','ダイヤ','クラブ'],ST=K.ST;
@@ -233,7 +262,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j]
 const KEY='omaha-dojo-v1';
 const CPU=[{name:'ケン',tight:.8,aggr:.35,say:'堅い'},{name:'ミナ',tight:.15,aggr:.3,say:'よく参加'},{name:'ゴウ',tight:.35,aggr:.9,say:'強気'},{name:'サチ',tight:.5,aggr:.55,say:'バランス'},{name:'リク',tight:.3,aggr:.6,say:'勝負好き'},{name:'ハル',tight:.65,aggr:.75,say:'慎重で強気'},{name:'ユイ',tight:.2,aggr:.5,say:'広く参加'}];
 let S={n:6,foe:3,bgm:false,se:true,vo:true,coach:true,fast:false,step:true,wait:false,g:null,dec:[],hands:0,good:0,all:0,q:{},best:0,cat:'scene',d:{},rec:[]};
-const A=LAB({X,K,$,one,cs,txt,pct,SN,CPU,save:()=>save()}); // 分析ページ（lab.js）
+const A=LAB({X,K,$,one,cs,txt,pct,SN,CPU,save:()=>save(),drill:T=>drill(T),theme:k=>setTheme(k,1)}); // 分析ページ（lab.js）
 let mine='',Y=null;const save=()=>{try{const t=JSON.stringify(S);localStorage.setItem(KEY,t);mine=t}catch(e){}Y?.touch()};
 
 /* ---- 端末をつなぐ（sync.js） ---- */
@@ -278,7 +307,10 @@ function dealFx(ms){ // 真ん中から1枚ずつ配る
 let tm=0,hint=null,rto=0,shown=0,dealt=true,rev=null,tipOn=false,early=-1; // shown=見せ終わった場の枚数 rev=カードを開く演出の途中
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 function fresh(net=0){S.g=X.create(S.n,CPU.slice(0,S.n-1));S.g.P[0].net=net;start()}
-function start(){clearTimeout(tm);S.dec=[];S.undo=[];S.undid=S.told=false;S.wait=false;hint=rev=null;shown=0;dealt=false;early=-1;S.g.cut=true;X.start(S.g);loop()}
+function start(){clearTimeout(tm);S.dec=[];S.undo=[];S.undid=S.told=false;S.wait=false;hint=rev=null;shown=0;dealt=false;early=-1;S.g.cut=true;X.start(S.g,PRO.themed(S.theme,S.g)||undefined);themeUI();loop()}
+// お題: 同じ種類の場面が続けて来る練習。選んだ次の手から変わる
+function themeUI(wait){const t=PRO.THEME[S.theme]||PRO.THEME.free;$('thsel').value=S.theme;$('thn').textContent=S.theme==='free'?wait?'次の手から、ふつうに配ります。':'':(wait?'次の手から：':'お題：')+t[1]}
+function setTheme(k,go){S.theme=PRO.THEME[k]?k:'free';save();themeUI(1);if(go){location.hash='play';if(S.g.over&&!S.wait)deal()}}
 // 「最初から」: 全員のチップをそろえて1手目から。押し間違いで消えないよう、3秒以内に2回押した時だけ始める（成績は残す）
 let armed=0;function againUI(on){clearTimeout(armed);armed=on?setTimeout(againUI,3000):0;const b=$('newt');b.innerHTML=on?'もう一度<small>押す</small>':'最初から<small>やり直す</small>';b.classList.toggle('arm',!!on)}
 const netNow=()=>S.g.P[0].net-(S.g.over?0:S.g.P[0].total),alive=()=>S.g.P.filter(p=>p.stack).length;
@@ -382,7 +414,7 @@ function actsIn(){
 }
 // くわしい解説の見た目。opts と rule は打った後だけ
 const secs=a=>a.map(s=>'<h4>'+s.h+'</h4>'+(s.six?'<div class="sx6">'+s.six.map(o=>'<div class="g'+o.g+'"><span class="cs xs">'+one(o.a)+one(o.b)+'</span><b>'+['×','○','◎'][o.g]+'</b><small>'+o.t+'</small></div>').join('')+'</div>':'')+'<ul>'+s.p.map(x=>'<li>'+x+'</li>').join('')+'</ul>').join('');
-const more=d=>'<div class="lsn">'+secs(d.more.see)+'<h4>どの手が良いか</h4><div class="opz">'+d.more.opts.map(o=>'<div class="'+(o.m==='◎'?'b':'')+'"><b class="m">'+o.m+'</b><div><b>'+o.t+'</b>'+(o.ty===d.ty?'<em>あなた</em>':'')+'<br>'+o.w+'</div></div>').join('')+'</div>'+secs([d.more.rule])+'</div>';
+const more=d=>'<div class="lsn">'+secs(d.more.see)+'<h4>どの手が良いか</h4><div class="opz">'+d.more.opts.map(o=>'<div class="'+(o.m==='◎'?'b':'')+'"><b class="m">'+o.m+'</b><div><b>'+o.t+'</b>'+(o.ty===d.ty?'<em>あなた</em>':'')+'<br>'+o.w+'</div></div>').join('')+'</div>'+(d.more.pro?secs([d.more.pro]):'')+secs([d.more.rule])+'</div>';
 const VN=['見直し','まずまず','良い'];
 const card=(d,over)=>'<div class="j"><h3><span class="v v'+d.v+'">'+VN[d.v]+'</span>'+ST[d.st]+'：'+d.a+'</h3>'+(d.better||d.best?'<p class="tip'+(d.same?' same':'')+'">おすすめ：<b>'+(d.better||d.best)+'</b>'+(d.same?' <em>◎ ぴったり一致！</em>':d.better?'':'（今の手でも十分）')+'</p>':'')+d.w.map(x=>'<p>'+x+'</p>').join('')+(d.more?over?'<details><summary>くわしい解説</summary>'+more(d)+'</details>':more(d):'')+(over?'<p><b>答え合わせ</b>　この時の相手'+d.n+'人の本当の手札で計算すると、勝率は<b>'+pct(d.real)+'</b>でした。</p>':'')+'</div>';
 const LIM='<p class="note">判定はこのアプリの計算による目安です。相手の手札は見ずに、打った時点で分かることだけで決めています。</p>';
@@ -421,7 +453,7 @@ function coach(bst){
 const HANDS=[['As Ah Ks Kh',45.4,'大きいペアが2組、マークも2組。最高の形です。'],['As Ah Js Th',44.0,'Aのペアに、つながるJと10とマーク2組。どこからでも伸びます。'],['Ks Kh Qs Jh',39.6,'Kのペアに、絵札のつながりとマーク2組。'],['Qs Qh Js Th',38.5,'Qのペアとつながり。ストレートもフラッシュも狙えます。'],['As Ks Qh Jh',36.9,'高い数字が4枚つながり、上のストレートを作れます。'],['Js Ts 9h 8h',32.7,'ペアはなくても、4枚つながりとマーク2組で戦えます。'],['As Ah 7d 2c',28.8,'Aのペアだけ。7と2が何も助けてくれません。'],['8s 7s 6h 5h',27.4,'つながりは良いものの、完成しても上の役に負けやすい手札です。'],['Ks Kh 8d 3c',25.3,'Kのペアだけでは平均どまりです。'],['Ad Js 9h 5c',22.5,'Aがあってもバラバラ。見た目ほど強くありません。'],['9s 9h 4d 2c',18.6,'小さめのペアと浮いた2枚。平均をかなり下回ります。'],['Ks Qd 7h 2c',18.4,'使える組がKとQの1組だけです。'],['7s 7h 7d 2c',7.8,'7が3枚でも使えるのは2枚。残りの7が減るので、かえって弱くなります。']];
 const CASES=[['中くらいのフラッシュ','9h 8h Kd Qc','Ah 6h 2h Js 4c',33,'KやQのハートを持つ相手に負けます。'],['Aを持つフラッシュ','Ah 8h Kd Qc','Kh 6h 2h Js 4c',0,'これより上はありません。安心して賭けられます。'],['下側のストレート','7s 6d Ac Kh','8s 9h Tc 2d Kd',39,'QとJ、Jと7の組に負けます。'],['AとKのツーペア','As Kd 7c 3h','Ah Ks 9h 8h 4c',60,'ホールデムなら強い役。オマハでは負けている方が普通です。'],['いちばん下のスリーカード','2s 2h Kc 9d','2d Ts Js 8c 4h',50,'ストレートも、上のスリーカードもいます。'],['小さいフルハウス','4s 4h Ac Kd','4d Js Jh 9c 2s',28,'Jが2枚の場では、Jを使った大きいフルハウスに注意します。']];
 const WRAP=[['ふつうの待ち','Js Td 3c 2h','9s 8h 2d'],['13枚の待ち','Qs Js Td 3c','9s 8h 2d'],['17枚の待ち','Jc Ts 7d 3c','9s 8h 2d'],['20枚の待ち','Js Ts 7d 6c','9s 8h 2d']];
-const WORDS=[['アウツ','引けば自分の役が良くなる残りのカード。'],['エクイティ','今すぐ全部開いた場合の勝率。'],['オールイン','持っているチップを全部賭けること。'],['コール','相手と同じ額を出して続けること。'],['スーテッド','同じマークがそろっていること。2組なら「ダブルスーテッド」。'],['セット','手札のペアと場の1枚で作ったスリーカード。'],['ショーダウン','最後まで残った人が手札を見せて勝負すること。'],['タイト／ルース','参加する手札を絞る人／広く参加する人。'],['チェック','賭けずに次の人へ回すこと。'],['ドロー','あと1枚で役が完成する待ちの状態。'],['ナッツ','その場で作れるいちばん強い役。'],['フォールド','手札を捨てて降りること。'],['フロップ・ターン・リバー','場に開く最初の3枚・4枚目・5枚目。'],['ブラインド（SB・BB）','配る前に2人が出す参加料。ここでは1と2。'],['ブロッカー','自分が持つことで、相手の強い役を消しているカード。'],['ポジション','動く順番。後の人ほど情報が多く有利。'],['席の名前（8人）','早い順に UTG、UTG+1、LJ、HJ、CO、BTN。そのあとに SB と BB。BTN（ボタン）が一番有利。'],['ポットオッズ','払う額と、もらえる額の割合。必要な勝率が分かる。'],['ラップ','場の数字を手札で包み、待ちが9枚以上になるストレート待ち。'],['ランダウン','J・10・9・8のように4枚つながった手札。'],['レイズ','相手の賭け額をさらに上げること。']];
+const WORDS=[['SPR（残りの深さ）','残りチップがポットの何倍あるか。全部入れてよいかの物差し。'],['上げ返し（3ベット）','最初のレイズに、さらにレイズすること。'],['場の顔','場の3枚の様子。ばらばら・つながり・同じマーク・ペアなど。'],['アウツ','引けば自分の役が良くなる残りのカード。'],['エクイティ','今すぐ全部開いた場合の勝率。'],['オールイン','持っているチップを全部賭けること。'],['コール','相手と同じ額を出して続けること。'],['スーテッド','同じマークがそろっていること。2組なら「ダブルスーテッド」。'],['セット','手札のペアと場の1枚で作ったスリーカード。'],['ショーダウン','最後まで残った人が手札を見せて勝負すること。'],['タイト／ルース','参加する手札を絞る人／広く参加する人。'],['チェック','賭けずに次の人へ回すこと。'],['ドロー','あと1枚で役が完成する待ちの状態。'],['ナッツ','その場で作れるいちばん強い役。'],['フォールド','手札を捨てて降りること。'],['フロップ・ターン・リバー','場に開く最初の3枚・4枚目・5枚目。'],['ブラインド（SB・BB）','配る前に2人が出す参加料。ここでは1と2。'],['ブロッカー','自分が持つことで、相手の強い役を消しているカード。'],['ポジション','動く順番。後の人ほど情報が多く有利。'],['席の名前（8人）','早い順に UTG、UTG+1、LJ、HJ、CO、BTN。そのあとに SB と BB。BTN（ボタン）が一番有利。'],['ポットオッズ','払う額と、もらえる額の割合。必要な勝率が分かる。'],['ラップ','場の数字を手札で包み、待ちが9枚以上になるストレート待ち。'],['ランダウン','J・10・9・8のように4枚つながった手札。'],['レイズ','相手の賭け額をさらに上げること。']];
 
 /* ---- クイズ ---- */
 const dealN=n=>{const d=X.rest([]);X.draw(d,n);return d.slice(0,n)},srt=a=>a.slice().sort((a,b)=>b-a);
@@ -473,7 +505,7 @@ function scene(){
   const s=pickScene(),pm=shuffle([0,1,2,3]),mv=c=>(c&~3)|pm[c&3],cards=t=>pr(t).map(mv);
   const tk=t=>t.replace(/\{(\w+)\}/g,(_,k)=>k.length===1?X.SUIT[pm['shdc'.indexOf(k)]]+'\uFE0E':txt(mv(pr(k)[0])));
   Q.ids.push(s.id);
-  const top=`${s.add&&s.add===D.NEW?'<span class="tag new">新着</span>':''}<span class="tag">${ST[s.st]}</span><span class="tag">${LV[s.lv]}</span>`,hint=`<details><summary>考えるヒント</summary><p>${tk(s.hint)}</p></details>`;
+  const top=`${s.add&&s.add===D.NEW?'<span class="tag new">新着</span>':''}${s.pro?'<span class="tag">海外コーチの教え</span>':''}<span class="tag">${ST[s.st]}</span><span class="tag">${LV[s.lv]}</span>`,hint=`<details><summary>考えるヒント</summary><p>${tk(s.hint)}</p></details>`;
   const why=`<ul>${s.why.map(w=>`<li>${tk(w)}</li>`).join('')}</ul><p class="tip">覚え方：${tk(s.rule)}</p>`,base={id:s.id,st:s.st,t:s.t,rule:tk(s.rule)};
   if(s.pick){const H=s.pick.map(cards),o=shuffle(H.map((_,i)=>i));
     return{...base,q:s.q,v:top+`<ul class="sit"><li>${s.seat}</li>${s.s.map(x=>`<li>${x}</li>`).join('')}</ul>`+hint,ch:o.map(i=>cs(H[i],'sm')),a:o.indexOf(s.a),mini:cs(H[s.a],'xs'),
@@ -512,7 +544,25 @@ function nutCount(){ // 待ちの枚数のうち、最強になる枚数
     ex:`<p>${N}枚のうち、最強になるのは <b>${n}枚</b>です。</p>${n?'<h3>最強になる</h3>'+outs(nut):''}${bad.length?'<h3>完成しても、上がいる</h3>'+outs(bad):''}<p class="tip">${n<N/2?'上がいる待ちが多い手です。大きな賭けには付き合いません。':'最強になる待ちが多い手です。払う額が合えば続けられます。'}</p>`};
 }
 const JUDGE={scene:['実戦問題',scene],review:['間違えた問題',scene],endless:['無限の判断',endless]},BASE=Object.keys(CATS);
-CATS.nutcount=['最強の枚数',nutCount];BASE.push('nutcount');Object.assign(CATS,JUDGE);
+// 海外のサイトと動画から（数字は pro.js）
+const pBar=(e,n)=>`<div class="cap"><span>勝率 約${e}%</span><span>必要な勝率 ${n}%</span></div><div class="bar"><i style="width:${e}%"></i><u style="left:${n}%"></u></div>`;
+function qDepth(){
+  if(Math.random()<.4){const z=R(4),s=pickOf([[.5,.8],[2,3,3.5],[6,8,10],[18,25,30]][z]),P=10*(2+R(5)),T=Math.round(P*s),Z=PRO.ZONE[z];
+    return{q:'何回の賭けで、全部入る？',v:`<p class="num">ポット ${P}</p><p>残りチップは2人とも<b>${T}</b>。毎回ポットいっぱいを賭けて、相手がコールし続けると、何回で全部入りますか？</p>`,ch:PRO.ZONE.map(x=>x.n),a:z,
+      ex:`<p>残り ${T} ÷ ポット ${P} ＝ <b>約${PRO.r1(T/P)}倍</b>。この倍率をSPRと呼びます。</p><p>ポットの1倍までなら1回、4倍までなら2回、13倍までなら3回で全部入ります。</p><p class="tip">${Z.t}${Z.t==='ふつう'?'の':''}勝負：${Z.p}</p>`}}
+  const yes=Math.random()<.5;let x,s;for(let i=0;i<400;i++){x=pickOf(PRO.ALLIN);s=pickOf([1,3,10,25]);if(PRO.allinOk(x[3][PRO.ZONE[PRO.zone(s)].eq],s)===(yes?2:0))break}
+  const e=x[3][PRO.ZONE[PRO.zone(s)].eq],n=Math.round(PRO.needAll(s)*100);
+  return{q:'この深さで、全部入れてよい？',v:`<p>フロップです。残りチップは<b>ポットの${s}倍</b>。相手1人は、全部入れる気で攻めてきます。</p>`+lay('場',cs(pr(x[2])))+lay('あなたの手札',cs(pr(x[1]))),ch:['全部入れてよい','全部は入れない'],a:yes?0:1,
+    ex:`<p><b>${x[0]}</b></p>${pBar(e,n)}<p>${x[4]}</p><p class="tip">残りが深いほど、全部入れてくる相手は強くなり、必要な勝率も上がります。</p>`}}
+function qHold(){const[t,b,h,,n,m]=pickOf(PRO.HOLD),o=new Set([n]);for(const x of shuffle([Math.round(n/4),Math.round(n/2),Math.round(n*2),Math.round(n*3.2),Math.round(n*4.5)]))if(o.size<4&&x>0&&x<90&&![...o].some(y=>Math.abs(x-y)<2))o.add(x);const ch=[...o].sort((a,b)=>a-b);
+  return{q:'相手が持っている割合は？',v:`<p>相手1人が「<b>${t}</b>」割合は、およそどのくらい？（相手の手札はランダム）</p>`+lay('場',cs(pr(b)))+(h?lay('あなたの手札',cs(pr(h))):''),ch:ch.map(x=>'約'+x+'%'),a:ch.indexOf(n),ex:`<p><b>約${n}%</b>です。${m}</p><p class="tip">賭けてくる相手は、ランダムよりも持っている割合が上がります。</p>`}}
+function qMany(){let a,b,k;for(let i=0;i<400;i++){k=R(4);a=pickOf(PRO.MANY);b=pickOf(PRO.MANY);const d=a[2][k]-b[2][k];if(a!==b&&Math.abs(d)>=4&&(i>200||(a[2][0]-b[2][0])*d<=0||Math.random()<.15))break}
+  return{q:`相手が${PRO.OPPS[k]}人の時、強いのはどっち？`,v:'<p>相手は上位半分の手札で参加し、最後まで見せ合います。勝率が高い方を選びます。</p>',ch:[a,b].map(x=>cs(pr(x[1]),'sm')),a:a[2][k]>b[2][k]?0:1,
+    ex:[a,b].map(x=>`<p>${cs(pr(x[1]),'xs')} <b>${x[0]}</b><br>${PRO.OPPS.map((n,i)=>`相手${n}人 ${i===k?`<b>${x[2][i]}%</b>`:x[2][i]+'%'}`).join('　')}</p>`).join('')+'<p class="tip">ペアだけの手は、人数が増えると急に弱くなります。つながりとマークのある手は落ちにくくなります。</p>'}}
+function qFace(){let a,b;do{a=pickOf(PRO.BET);b=pickOf(PRO.BET)}while(Math.abs(a[1]-b[1])<15);const f=x=>PRO.face(pr(x[0]));
+  return{q:'よく賭けるのは、どっちの場？',v:'<p>最初の4枚で上げたのはあなた（ボタン）。大ブラインドの1人だけがコールし、フロップはチェックで回ってきました。</p>',ch:[a,b].map(x=>cs(pr(x[0]),'sm')),a:a[1]>b[1]?0:1,
+    ex:[a,b].map(x=>`<p>${cs(pr(x[0]),'xs')} <b>${x[1]}%</b>の手で賭ける<br>${f(x).name}。${f(x).why}</p>`).join('')+'<p class="note">割合は SolvePoker が公開している計算（6人・残りは大ブラインド100個分）。</p>'}}
+CATS.nutcount=['最強の枚数',nutCount];BASE.push('nutcount');Object.assign(CATS,{depth:['残りの深さ',qDepth],hold:['持っている割合',qHold],many:['人数と強さ',qMany],face:['場の顔',qFace]});BASE.push('depth','hold','many','face');Object.assign(CATS,JUDGE);
 let deck=[];
 const say=t=>`<p>${t}</p>`,IDEAS=[
  ['オマハで使う手札は何枚？',say('役を作るときの決まりです。'),['ちょうど2枚','0〜2枚','好きな枚数','4枚すべて'],'必ず2枚、場から必ず3枚です。場の5枚だけで役を作ることもできません。'],
@@ -541,6 +591,10 @@ function round(ids){
   Q={r:[],cur:null,ids:[],log:[],force,len:force?force.length:10};chips();
   if(!Q.len){$('qz').innerHTML='<p><b>復習する問題はありません。</b></p><p>「実戦問題」で間違えると、ここにたまります。3回続けて正解すると、ここから消えます。</p><button class="main" id="qa">実戦問題を解く</button>';$('qa').onclick=()=>{S.cat='scene';save();round()};return}
   ask()}
+function drill(T){ // 考え方をしぼって解く。まだ正解していない問題から10問。対比の組は続けて出す
+  const A=shuffle(D.SCN.filter(s=>T.includes(s.t))),pt=s=>{const x=seen(s.id);return x?x.r?2+x.s:0:1},o=[];
+  for(const s of A.sort((a,b)=>pt(a)-pt(b)||T.indexOf(a.t)-T.indexOf(b.t))){if(o.length>9)break;const p=D.SCN.find(x=>x.nx===s.id&&T.includes(x.t));for(const x of p&&!o.includes(p.id)?[p,s]:[s])if(!o.includes(x.id)&&o.length<10)o.push(x.id);const n=s.nx&&A.find(x=>x.id===s.nx);if(n&&!o.includes(n.id)&&o.length<10)o.push(n.id)}
+  S.cat='scene';save();location.hash='quiz';round(o)}
 const rate=k=>{const s=S.q[k];return s&&s[1]?s[0]/s[1]:.5};
 function ask(){
   let k=Q.force?'scene':S.cat;if(k==='mix')k=Math.random()<.4?BASE.slice().sort((a,b)=>rate(a)-rate(b))[R(2)]:pickOf(BASE);
@@ -606,7 +660,32 @@ function versus(){
 }
 function wrap(i){const[n,h,b]=WRAP[i],o=X.straightOuts(pr(h),pr(b));$('wsel').innerHTML=WRAP.map((w,k)=>`<button data-i="${k}" class="${k===i?'main':''}" aria-pressed="${k===i}" style="${k===i?'':'color:#22090f;background:#fff;border-color:#fff'}">${w[0]}</button>`).join('');$('wsel').querySelectorAll('button').forEach(x=>x.onclick=()=>wrap(+x.dataset.i));
   $('wout').innerHTML=lay('場',cs(pr(b)))+lay('手札',cs(pr(h)))+`<p><b style="font-size:24px">${o.length}枚</b>　残り2回で完成 約${pct(1-(45-o.length)*(44-o.length)/1980)}</p>${outs(o)}`}
+// 上達の道順: [題, 説明, 読む所, 実戦問題の種類, お題]
+const ROAD=[['手札の2枚と、賭けの上限','役と上限を、数えずに言えるようにします。','two-three',['two','odds'],''],['最初の4枚を選ぶ','4枚が助け合う手だけで参加します。早い席ほどきびしく。','start-hands',['pre'],'run'],['残りの深さを見る','全部入れてよい手と、1回で止める手を分けます。','spr',['spr','made'],'aa'],['最強になる枚数を数える','待ちの多さより、完成したら最強になる枚数で決めます。','wrap',['draw'],'suit'],['場の顔で賭ける','賭ける場とチェックする場を分けます。','faces',['face','push'],'btn'],['人数で変える','3人以上では、2番目になる手を手放します。','many',['many'],'bb'],['何回賭けるかを先に決める','計画のないコールをなくします。','plan',['plan','push'],'pair'],['ブロッカーとはったり','最後のひと押し。相手を選んで使います。','chance',['block','ctrl'],'']];
+function road(){
+  $('rd').innerHTML=ROAD.map((r,i)=>{const A=D.SCN.filter(s=>r[3].includes(s.t)),g=A.filter(s=>seen(s.id)?.r).length;return `<li><div><h3>${r[0]}</h3><p>${r[1]}</p><small>実戦問題 ${A.length}問中 ${g}問に正解</small></div><div class="row"><a href="#${r[2]}">読む</a><button data-q="${i}">問題を解く</button>${r[4]?`<button data-t="${r[4]}">お題「${PRO.THEME[r[4]][0]}」で打つ</button>`:''}</div></li>`}).join('');
+  $('rd').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>drill(ROAD[b.dataset.q][3]));$('rd').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTheme(b.dataset.t,1));
+}
+function sprDraw(){
+  const P=+$('sp1').value,T=+$('sp2').value,s=T/P,z=PRO.ZONE[PRO.zone(s)],n=Math.round(PRO.needAll(s)*100);$('sp1o').textContent=P;$('sp2o').textContent=T;
+  $('spo').innerHTML=`残り ${T} ÷ ポット ${P} ＝ <b style="font-size:26px">SPR ${PRO.r1(s)}</b><br><b>${z.t}${z.t==='ふつう'?'の':''}勝負</b>。ポットいっぱいの賭け${z.n}で全部入ります。${z.p}<br>今すぐ全部の勝負なら、必要な勝率は<b>${n}%</b>です。`;
+  $('spl').innerHTML=PRO.ALLIN.map(x=>[x,x[3][z.eq]]).sort((a,b)=>b[1]-a[1]).map(([x,e])=>{const k=PRO.allinOk(e,s);return `<div class="ai"><b class="${k===2?'ok':k?'':'ng'}" role="img" aria-label="${['入れない','ぎりぎり','入れてよい'][k]}">${['×','△','○'][k]}</b><strong>${x[0]}</strong>${cs(pr(x[1]),'xs')}${cs(pr(x[2]),'xs')}<div class="bar"><i style="width:${e}%"></i><u style="left:${n}%"></u></div><span>${e}%</span></div>`}).join('');
+}
+function manyDraw(k){
+  $('mns').innerHTML=PRO.OPPS.map((n,i)=>`<button data-i="${i}" aria-pressed="${i===k}">相手${n}人</button>`).join('');$('mns').querySelectorAll('button').forEach(b=>b.onclick=()=>{manyDraw(+b.dataset.i);$('mns').children[b.dataset.i].focus()});
+  $('mnl').innerHTML=PRO.MANY.slice().sort((a,b)=>b[2][k]-a[2][k]).map(x=>`<div class="hb">${cs(pr(x[1]),'xs')}<div class="bar"><i style="width:${x[2][k]}%"></i><u style="left:${100/(PRO.OPPS[k]+1)}%"></u></div><b>${x[2][k]}%</b><p>${x[0]}</p></div>`).join('');
+}
+function proLearn(){
+  $('sp1').oninput=$('sp2').oninput=sprDraw;sprDraw();manyDraw(0);
+  const EXF={high:'Ah Kd 4s',pair:'9s 9h 3d',mid:'Kh 7s 2d',mono:'Kh 7h 2h',run:'Qs Jd Th',trips:'As Ah Ad'};
+  $('fcs').innerHTML=Object.keys(EXF).map(k=>`<div>${cs(pr(EXF[k]),'sm')}<h3 style="margin-top:8px">${PRO.FACE[k][0]}</h3><p><b>${['控えめに','ふつう','よく賭ける'][PRO.FACE[k][1]]}</b>　${PRO.FACE[k][2]}</p></div>`).join('');
+  const hb=(c,v,t)=>`<div class="hb">${c}<div class="bar"><i style="width:${v}%"></i></div><b>${v}%</b><p>${t}</p></div>`;
+  $('fcb').innerHTML=PRO.BET.map(x=>hb(cs(pr(x[0]),'xs'),x[1],PRO.face(pr(x[0])).name)).join('');
+  $('chl2').innerHTML=PRO.HOLD.map(x=>hb(cs(pr(x[1]),'xs'),x[4],`<b>${x[0]}</b>${x[2]?`（自分が ${cs(pr(x[2]),'xs')} を持つ時）`:''}<br>${x[5]}`)).join('');
+  $('srl').innerHTML=PRO.SRC.map(x=>`<li>${x[0]}：<a href="${x[2]}" target="_blank" rel="noopener noreferrer">${x[1]}</a><br>${x[3]}</li>`).join('');
+}
 function learn(){
+  proLearn();
   pkDraw();$('pkb').onclick=()=>{const b=X.best(pk.h,pk.b);pk.s=[...b.hole,...b.board];pkDraw()};$('pkn').onclick=()=>{const d=dealN(9);pk={h:srt(d.slice(0,4)),b:d.slice(4),s:[]};pkDraw()};
   $('pp').oninput=$('pb').oninput=potDraw;potDraw();
   $('hands').innerHTML=HANDS.map(x=>`<div class="hb">${cs(pr(x[0]),'xs')}<div class="bar"><i style="width:${x[1]*2}%"></i><u style="left:50%"></u></div><b>${Math.round(x[1])}%</b><p>${x[2]}</p></div>`).join('');
@@ -622,7 +701,7 @@ function route(){
   const h=location.hash.slice(1),v=h==='quiz'?'quiz':/^lab/.test(h)?'lab':h&&h!=='play'&&(h==='learn'||$(h)?.closest('#v-learn'))?'learn':'play';
   for(const k of['play','quiz','lab','learn'])$('v-'+k).hidden=k!==v;
   document.querySelectorAll('header nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  if(v==='learn'&&!ready){ready=true;learn()}
+  if(v==='learn'){road();if(!ready){ready=true;learn()}}
   if(v==='quiz'&&!Q)round();
   if(v==='lab')A.show(h);
   if(v==='learn'&&h!=='learn')$(h)?.scrollIntoView();else scrollTo(0,0);if(v==='play')go2('table');
@@ -638,7 +717,7 @@ function boot(d){
   let o=d&&d.g?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(o&&typeof o==='object')S={...S,...o};if(!GAP[S.n]||S.n===4&&!S.n6)S.n=6;S.n6=1; /* 前の初期値の4人は、1回だけ6人に変える */if(!(S.cat==='mix'||CATS[S.cat])||o&&!o.d)S.cat='scene';S.d=S.d||{};S.rec=S.rec||[];
   A.load(S.hist);delete S.hist;A.bind(S);
-  $('nsel').value=S.n;if(![1,2,3].includes(S.foe))S.foe=3;$('lvsel').value=S.foe;$('lvsel').onchange=e=>{S.foe=+e.target.value;save()};sndUI();$('cch').checked=S.coach;$('fst').checked=S.fast;$('stp').checked=S.step;
+  $('nsel').value=S.n;if(![1,2,3].includes(S.foe))S.foe=3;$('lvsel').value=S.foe;$('lvsel').onchange=e=>{S.foe=+e.target.value;save()};sndUI();if(!PRO.THEME[S.theme])S.theme='free';$('thsel').innerHTML=Object.entries(PRO.THEME).map(([k,x])=>'<option value="'+k+'">'+x[0]+'</option>').join('');themeUI();$('thsel').onchange=e=>setTheme(e.target.value);$('cch').checked=S.coach;$('fst').checked=S.fast;$('stp').checked=S.step;
   $('nsel').onchange=e=>{const net=netNow();S.n=+e.target.value;fresh(net)};againUI();$('newt').onclick=()=>{if(!armed)return againUI(1);againUI();fresh(netNow())};
   $('cch').onchange=e=>{S.coach=e.target.checked;save();draw()};$('fst').onchange=e=>{S.fast=e.target.checked;save()};
   $('stp').onchange=e=>{S.step=e.target.checked;save()};

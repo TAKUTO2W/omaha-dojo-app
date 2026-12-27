@@ -256,7 +256,7 @@ const PLO = (HAND4 => {
   const top = p => p.top ?? (p.top = HAND4.top(p.hole));
   // 席と場面ごとの目安。n=人数 s=席 raises=上げた回数 limp=上げずに参加した人がいる in3=自分も一度上げている
   function bounds(n, s, raises, limp, in3) {
-    const hu = n === 2, open = hu ? .8 : { BTN: .48, CO: .34, HJ: .26, LJ: .21, 'UTG+1': .18, UTG: n > 6 ? .16 : .2, SB: .36, BB: .2 }[s];
+    const hu = n === 2, open = hu ? .8 : { BTN: .48, CO: .34, HJ: .26, LJ: .21, 'UTG+1': .18, UTG: n > 6 ? .15 : .18, SB: .36, BB: .2 }[s];
     if (!raises) return { up: s === 'BB' ? (hu ? .35 : .18) : limp ? open * .7 : open, enter: s === 'SB' ? .55 : s === 'BB' ? 1 : limp ? open + .08 : open };
     if (raises === 1) return { enter: hu ? .65 : { BTN: .26, CO: .2, BB: .36 }[s] || .16, up: hu ? .15 : .07 };
     return { up: raises === 2 ? .05 : .03, enter: (raises === 2 ? .14 : .07) + (in3 ? .08 : 0) };

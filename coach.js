@@ -214,7 +214,8 @@ const COACH = (X => {
       add('call', c ? `コール ${c}` : 'チェック', () => c ? evc >= 0 ? `平均で約${num(evc)}点の得です。` : `平均で約${num(-evc)}点の損です。` : x.rec === 'raise' ? 'お金はかかりませんが、相手をタダで次へ進ませます。' : 'お金をかけずに次へ進めます。');
       if (L.canRaise) add('raise', `${g.cur ? 'レイズ' : 'ベット'} ${L.half === L.max ? L.max : L.half + '〜' + L.max}`, v => x.rec === 'raise' ? '勝っていることが多いので、弱い手にも払わせます。' : v === 1 ? '相手が降りれば得ですが、続けられると苦しくなります。' : v === 2 ? '攻める手もあります。' : '弱い手は降りて、もっと強い手だけが残ります。');
     }
-    return { see, ask, opts, rule };
+    const pv = typeof PRO === 'undefined' ? null : PRO.view(g, x, i); // 海外コーチの見方。答えが分かる文なので、打った後の解説にだけ出す（ヒントには出さない）
+    return pv ? { see, ask, opts, rule, pro: pv } : { see, ask, opts, rule };
   }
 
   return { lesson, six, kind, rank, nth, power, ST, SEAT, seat, shape, warn, think, label, judge, real, wrapUp, pct };

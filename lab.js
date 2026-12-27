@@ -88,12 +88,32 @@ const LAB = (kit => {
     <div class="lab2"><div>${chart(T.cum)}</div><div><h3>直したいところ</h3>${ty.length ? ty.slice(0, 3).map(([k, x]) => `<div class="leak"><h4>${W.TYPE[k][0]}　${x.n}回${x.loss >= .5 ? `<small>合計 −${x.loss.toFixed(0)}</small>` : ''}</h4><p>${W.TYPE[k][1]}</p></div>`).join('') : '<p>目立ったミスはまだありません。</p>'}${missSpots().length ? '<p><button id="lfix">ミスした場面を解き直す</button></p>' : ''}</div></div>
     <div class="lab2"><div><h3>回ごとの点数</h3>${bars(ST.map((s, i) => [s, T.street[i][1] ? T.street[i][0] / T.street[i][1] / 100 : 0, T.street[i][1] ? Math.round(T.street[i][0] / T.street[i][1]) + '点（' + T.street[i][1] + '回）' : 'まだなし']))}${sp.length ? `<h3 style="margin-top:18px">場面ごとの点数（低い順）</h3>${bars(sp.slice(0, 4).map(([k, x]) => [SPOT[k], x.pts / x.n / 100, Math.round(x.pts / x.n) + '点（' + x.n + '回）']))}` : ''}</div>
     <div><h3>席ごとの成績</h3><div class="scr"><table class="tb"><thead><tr><th scope="col">席</th><th scope="col">手数</th><th scope="col">点数</th><th scope="col">収支</th></tr></thead><tbody>${seats.map(s => { const x = T.seat[s]; return `<tr><th scope="row">${s}<small>${K.SEAT[s][0]}</small></th><td>${x.n}</td><td>${x.d ? Math.round(x.pts / x.d) : '–'}</td><td>${int(x.net)}</td></tr>`; }).join('')}</tbody></table></div></div></div>
+    <h3>どんな場面が苦手か</h3><div id="lpro"></div>
     <h3>対戦の記録</h3><div class="chips" id="lfl">${Object.entries(FIL).map(([k, f]) => `<button data-k="${k}" aria-pressed="${k === filter}">${f[0]}　${H.filter(f[1]).length}</button>`).join('')}</div><div id="lls"></div>
     <p style="margin-top:22px"><button id="lclr">記録をすべて消す</button></p>${LIMIT}`;
-    list(); chartOn(T.cum); meter();
+    list(); chartOn(T.cum); meter(); weak();
     $('lfl').querySelectorAll('button').forEach(b => b.onclick = () => { filter = b.dataset.k; shown = 15; $('lfl').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); list(); });
     if ($('lfix')) $('lfix').onclick = () => { location.hash = 'lab-fix'; };
     let sure = 0; $('lclr').onclick = e => { if (!sure) { sure = 1; e.target.textContent = `本当に消す（${H.length}手・元に戻せません）`; e.target.classList.add('dng'); return; } halt(); H = []; S.cut = Date.now(); kit.save(); keep(); summary(); };
+  }
+  // 残りの深さ・人数・場の顔・手の種類ごとの点数（海外コーチの物差し。pro.js）。印は記録に書かず、開いている間だけ覚えておく
+  const MK = new Map(); let wk = 0;
+  const GROUP = [['残りの深さ（SPR）', 2, k => PRO.ZONE[k].t + '（賭け' + PRO.ZONE[k].n + 'で全部）', () => ['spr', 'plan'], () => 'aa'], ['相手の人数', 3, k => k > 2 ? '3人以上' : k + '人', k => k > 1 ? ['many'] : ['push', 'block', 'ctrl'], () => 'bb'], ['場の顔', 4, k => PRO.FACE[k][0], () => ['face', 'push'], () => 'btn'], ['自分の手', 5, k => PRO.KINDS[k][0], k => /draw/.test(k) ? ['draw'] : ['made', 'spr'], k => /draw/.test(k) ? 'suit' : /over|pair/.test(k) ? 'aa' : 'pair']];
+  function weak() {
+    const A = H.filter(R => R.x && R.x.length), my = ++wk, E = $('lpro'); if (!E) return;
+    const go = () => { if (my !== wk || !$('lpro')) return; const t = performance.now(); let n = 0; for (const R of A) { if (MK.has(R.id)) { n++; continue; } if (performance.now() - t > 18) break; try { MK.set(R.id, PRO.marks(R)); } catch (e) { console.error(e); MK.set(R.id, []); } n++; }
+      if (n < A.length) { E.innerHTML = `<p class="note">場面を分けています（${n}／${A.length}手）。</p>`; setTimeout(go, 0); return; } show4(A, E); };
+    go();
+  }
+  function show4(A, E) {
+    const G = GROUP.map(() => ({})); let all = 0, pts = 0;
+    for (const R of A) for (const m of MK.get(R.id)) { const d = R.x.find(x => x.k === m[0]); if (!d) continue; all++; pts += W.POINT[d.g]; GROUP.forEach((q, i) => { const k = q[1] === 3 ? Math.min(3, m[3]) : m[q[1]], x = G[i][k] = G[i][k] || { n: 0, pts: 0, loss: 0 }; x.n++; x.pts += W.POINT[d.g]; if (d.g < 3) x.loss += d.loss * d.pot; }); }
+    if (all < 5) { E.innerHTML = '<p>フロップ以降の判断が5回たまると、残りの深さ・相手の人数・場の顔・自分の手に分けて点数を出します。</p>'; return; }
+    const rows = G.map(g => Object.entries(g).map(([k, x]) => [k, x, Math.round(x.pts / x.n)]).sort((a, b) => a[2] - b[2])), avg = pts / all;
+    const bad = rows.flatMap((r, i) => r.filter(x => x[1].n >= 5 && x[2] < avg - 3).map(x => [i, ...x])).sort((a, b) => b[2].loss - a[2].loss || a[3] - b[3])[0]; // いちばん損の大きい所を、次の練習にする
+    E.innerHTML = (bad ? (([i, k, x, p]) => `<div class="tip"><b>次の練習：${GROUP[i][0]}「${GROUP[i][2](k)}」</b><br>${x.n}回の判断で${p}点（全体は${Math.round(avg)}点）。ここから直すと、いちばん効きます。<div class="row" style="margin-top:8px"><button id="wq">合う問題を解く</button><button id="wt">お題「${PRO.THEME[GROUP[i][4](k)][0]}」で打つ</button></div></div>`)(bad) : `<p>${all < 40 ? `まだ${all}回分です。40回ほどたまると、苦手な場面がはっきりします。` : '大きく落ちこんでいる場面はありません。'}</p>`)
+      + `<div class="lab2" style="margin-top:18px">${GROUP.map((q, i) => `<div><h4 style="margin:0 0 6px">${q[0]}</h4>${bars(rows[i].map(([k, x, p]) => [q[2](k), p / 100, p + '点（' + x.n + '回）']))}</div>`).join('')}</div><p class="note">回数が少ない所の点数は、まだ当てになりません。10回をこえてから見てください。</p>`;
+    if (bad) { $('wq').onclick = () => kit.drill(GROUP[bad[0]][3](bad[1])); $('wt').onclick = () => kit.theme(GROUP[bad[0]][4](bad[1])); }
   }
   function list() {
     const A = H.filter(FIL[filter][1]).slice().reverse(), E = $('lls');
