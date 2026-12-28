@@ -1,6 +1,7 @@
 // 海外のサイトと動画から取り入れた考え方（残りチップの深さ・人数・場の顔・賭ける計画・持っている割合）
 // 数字は test.js の 15 で確かめる。出典は SRC。文章は自分の言葉で書き、元の文は写さない
 const PRO = (X => {
+  const HE = X.HE, N2 = HE ? (typeof NLH !== 'undefined' ? NLH : require('./nlh.js')) : null, HEAD = HE ? '一歩先の見方' : '海外コーチの見方';
   const P = X.parse, r1 = x => Math.abs(x) < 10 ? Math.round(x * 10) / 10 : Math.round(x);
 
   /* ---------- 残りチップの深さ（SPR） ---------- */
@@ -9,7 +10,7 @@ const PRO = (X => {
     { max: 1, n: '1回', t: 'とても浅い', eq: 0, p: 'あと1回の賭けで全部入る深さ。フロップで合えば、もう降りません。' },
     { max: 4, n: '2回', t: '浅い', eq: 1, p: 'あと2回の賭けで全部入る深さ。強い役や大きな待ちなら、全部入れるつもりで進みます。' },
     { max: 13, n: '3回', t: 'ふつう', eq: 2, p: 'フロップ・ターン・リバーで3回賭けて、ちょうど全部入る深さ。「今は強いだけ」の手は、大きくしすぎないようにします。' },
-    { max: 1e9, n: '4回以上', t: '深い', eq: 2, p: 'とても深い勝負。最後まで大きくしてよいのは、最強の手と、最強になる大きな待ちだけです。' }
+    { max: 1e9, n: '4回以上', t: '深い', eq: HE ? 3 : 2, p: 'とても深い勝負。最後まで大きくしてよいのは、最強の手と、最強になる大きな待ちだけです。' }
   ];
   const zone = s => ZONE.findIndex(z => s <= z.max + .05);
   const needAll = s => s / (2 * s + 1); // 全部入れてコールするのに必要な勝率（ポット1、残り s）
@@ -18,7 +19,7 @@ const PRO = (X => {
     return Math.max(0, eff - L.call) / (L.pot + L.call);
   }
   // [名前, 手札, フロップ, 全部入れてくる相手への勝率（広い45%・ふつう20%・固い8%）, 短い説明]
-  const ALLIN = [
+  const ALLIN = HE ? N2.ALLIN : [
     ['一番上のセット（静かな場）', 'Ks Kd 9h 8c', 'Kh 7s 2d', [92, 93, 94], 'どの深さでも全部入れてよい手。'],
     ['ナッツ＋フラッシュ待ち', 'Jh Th Ac 4d', '9h 8h 7s', [79, 76, 70], '今も最強で、もっと強くなれる。深いほど差がつきます。'],
     ['一番上のセット（危ない場）', 'Jc Jd Ah 4s', 'Js Th 6h', [73, 71, 74], '逆転されても、場がペアになれば取り返せます。'],
@@ -39,7 +40,10 @@ const PRO = (X => {
   const allinOk = (e, s) => { const n = Math.round(needAll(s) * 100); return e >= n + 4 ? 2 : e >= n - 3 ? 1 : 0; }; // 2=入れてよい 1=ぎりぎり 0=だめ
 
   // 今の手が、どの深さまで「全部入れてよい」か。lim は残りチップがポットの何倍まで（0=入れない）
-  const KINDS = {
+  const KINDS = HE ? {
+    lock: ['負けない役で、もっと強くもなれる手', 99], nut: ['今は最強だけれど、伸びしろのない手', 13], full: ['もっと上のあるフルハウス', 13], flush: ['もっと上のあるフラッシュ', 8], straight: ['もっと上のあるストレート', 6], set: ['手札のペアで作ったスリーカード', 25], trips: ['場のペアで作ったスリーカード', 8],
+    two: ['ツーペア', 6], over: ['場のどのカードより大きいペア', 4], toppair: ['一番上のペア＋強い残り札', 4], weakpair: ['弱いペアか、残り札の弱いペア', 1], bigdraw: ['12枚以上の大きな待ち', 13], nutdraw: ['最強になる待ち', 1.5], draw: ['小さい待ち', 0], none: ['まだ何もない手', 0]
+  } : {
     lock: ['負けない役で、もっと強くもなれる手', 99], nut: ['今は最強だけれど、伸びしろのない手', 5], bigdraw: ['最強になる枚数の多い、大きな待ち', 13], drawplus: ['最強になる待ちに、もう1つ助けが付いた手', 4], nutdraw: ['最強になる、10枚前後の待ち', 1.5],
     full: ['もっと上のあるフルハウス', 5], flush: ['もっと上のあるフラッシュ', 3], straight: ['もっと上のあるストレート', 2], set: ['もっと上のあるセット', 5], trips: ['場のペアで作ったスリーカード', 2],
     two: ['ツーペア', 2], pair: ['ワンペア', .5], over: ['AAかKKだけの手', 1], draw: ['小さい待ち', 0], none: ['まだ何もない手', 0]
@@ -49,7 +53,19 @@ const PRO = (X => {
     for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++) { const q = X.pairScore(d[i], d[j], B); if (q > s && (k < 5 || X.cat(q) === k)) return false; }
     return true;
   }
+  // ホールデム: 場だけでできている役は数えず、自分のペアがどこかを見る
+  function kind2(h, b) {
+    const s = X.score(h, b), c = X.cat(s), river = b.length > 4, B = b.map(q => q >> 2), n = v => B.filter(q => q === v).length, x = Math.max(h[0] >> 2, h[1] >> 2), y = Math.min(h[0] >> 2, h[1] >> 2), top = Math.max(...B), outs = river ? [] : X.bigOuts(h, b), nut = outs.filter(z => best(h, [...b, z])).length, turn = b.length === 4;
+    const only = river && s === X.evN([], b), pr = x === y ? x : n(x) ? x : n(y) ? y : -1, kick = pr === x ? y : x; let k;
+    if (only) k = 'none'; else if (!X.beaten(h, b).n) k = river || c > 5 || outs.length > 6 ? 'lock' : 'nut';
+    else if (c > 5) k = 'full'; else if (c === 5) k = 'flush'; else if (c === 4) k = 'straight'; else if (c === 3 && x === y && n(x)) k = 'set'; else if (c === 3 && pr >= 0 && n(pr) > 1) k = 'trips';
+    else if (c === 2 && x !== y && n(x) === 1 && n(y) === 1) k = 'two'; else if (outs.length >= 12) k = 'bigdraw';
+    else if (x === y && x > top) k = 'over'; else if (pr === top && x !== y && kick >= 8) k = 'toppair'; else if (nut >= 8) k = 'nutdraw'; else if (pr >= 0) k = 'weakpair'; else k = outs.length > 3 ? 'draw' : 'none';
+    let lim = KINDS[k][1]; if (turn && /draw/.test(k)) lim = k === 'bigdraw' ? 1 : 0; const f = face(b).k; if (/over|toppair/.test(k) && (f === 'mono' || f === 'run' || f === 'broad')) lim = 1; // つながった場・同じマークの場では、ワンペアの値打ちが下がる
+    return { k, name: KINDS[k][0], lim, outs: outs.length, nut };
+  }
   function kindOf(h, b) {
+    if (HE) return kind2(h, b);
     const s = X.score(h, b), c = X.cat(s), bt = X.beaten(h, b), river = b.length > 4, turn = b.length === 4;
     const outs = river ? [] : X.bigOuts(h, b), nut = outs.filter(z => best(h, [...b, z])).length, pp = [...new Set(h.map(z => z >> 2))].filter(z => h.filter(q => q >> 2 === z).length > 1);
     let k;
@@ -64,7 +80,15 @@ const PRO = (X => {
 
   /* ---------- 場の顔 ---------- */
   // go: 先に上げた側が賭けやすいか 2=よく賭ける 1=ふつう 0=控えめ
-  const FACE = {
+  const FACE = HE ? {
+    trips: ['同じ数字が3枚の場', 1, '誰も持っていないことがほとんど。大きいペアとAが、そのまま勝ちやすい場です。'],
+    pair: ['ペアがある場', 2, '相手も当たっていないことが多い場。小さめの賭けでも、降りてもらえます。'],
+    mono: ['同じマーク3枚の場', 0, 'もうフラッシュの人がいるかもしれない場。そのマークの大きいカードがない時は控えめに。'],
+    run: ['小さい数字がつながった場', 0, 'コールで参加した人の、つながった手や小さいペアによく合う場。強い手と大きな待ちで賭けます。'],
+    broad: ['絵札がつながった場', 1, '先に上げた人の強い手によく合います。ただし、ストレートの人もいるので、強い手だけで大きく賭けます。'],
+    high: ['AかKがある、ばらけた場', 2, '先に上げた人のほうが、AやKを多く持っています。外れていても、小さく賭けやすい場です。'],
+    mid: ['大きな役がまだない場', 1, '賭ける手とチェックする手が、半々くらいになる場です。']
+  } : {
     trips: ['同じ数字が3枚の場', 0, '誰も持っていないことが多く、賭けても弱い手は降りるだけです。'],
     pair: ['ペアがある場', 2, '相手も当たっていないことが多い場。小さめの賭けでも、降りてもらえます。'],
     mono: ['同じマーク3枚の場', 0, 'もうフラッシュの人がいるかもしれない場。Aのフラッシュか、そのマークのAがない時は控えめに。'],
@@ -74,14 +98,15 @@ const PRO = (X => {
   };
   function face(b) {
     const f = b.slice(0, 3), r = f.map(c => c >> 2).sort((x, y) => y - x), u = new Set(r).size, m = Math.max(...[0, 1, 2, 3].map(s => f.filter(c => (c & 3) === s).length));
+    if (HE) { const k = u === 1 ? 'trips' : m === 3 ? 'mono' : u === 2 ? 'pair' : r[0] <= 8 && r[0] - r[2] <= 4 ? 'run' : r[0] - r[2] <= 4 && r[2] > 6 ? 'broad' : r[0] >= 11 ? 'high' : 'mid'; return { k, name: FACE[k][0], go: FACE[k][1], why: FACE[k][2], two: m === 2 }; }
     const k = u === 1 ? 'trips' : m === 3 ? 'mono' : u === 2 ? 'pair' : r[0] - r[2] <= 4 || r[0] === 12 && r[1] <= 3 ? 'run' : r[0] === 12 ? 'high' : 'mid';
     return { k, name: FACE[k][0], go: FACE[k][1], why: FACE[k][2], two: m === 2 };
   }
   // SolvePoker の公開している計算（6人・残り100BB・ボタン対大ブラインドで、ボタンが賭ける割合）
-  const BET = [['Ah 8s 8h', 84], ['9s 9h 3d', 78], ['Ah Kd 4s', 65], ['Kh 7h 2h', 37], ['Qs Jd Th', 33], ['As Ah Ad', 27]];
+  const BET = HE ? N2.BET : [['Ah 8s 8h', 84], ['9s 9h 3d', 78], ['Ah Kd 4s', 65], ['Kh 7h 2h', 37], ['Qs Jd Th', 33], ['As Ah Ad', 27]];
 
   /* ---------- 人数で変わる強さ ---------- */
-  const MANY = [ // [名前, 手札, 相手1・2・3・5人での勝率（相手は上位半分の手札）]
+  const MANY = HE ? N2.MANY : [ // [名前, 手札, 相手1・2・3・5人での勝率（相手は上位半分の手札）]
     ['AA＋つながり・マーク2組', 'As Ah Js Th', [71, 54, 42, 29]], ['AAだけ', 'As Ah 7d 2c', [60, 39, 28, 15]],
     ['A・K・Q・J　マーク2組', 'As Ks Qh Jh', [59, 42, 31, 20]], ['A・K・Q・J　ばらばら', 'As Kh Qd Jc', [53, 33, 23, 11]],
     ['A付きマーク＋7・6・5', 'As 5s 7h 6h', [50, 36, 29, 22]], ['J・10・9・8　マーク2組', 'Js Ts 9h 8h', [50, 35, 28, 19]],
@@ -91,7 +116,8 @@ const PRO = (X => {
   /* ---------- 相手が持っている割合（相手1人・手札はランダム） ---------- */
   const T3 = (o, b) => X.cat(X.score(o, b)) >= 3, FL = (o, b) => { const c = X.cat(X.score(o, b)); return c === 5 || c === 8; };
   const FD = (o, b) => [0, 1, 2, 3].some(s => b.filter(c => (c & 3) === s).length === 2 && o.filter(c => (c & 3) === s).length > 1), JT = o => o.some(c => c >> 2 === 9) && o.some(c => c >> 2 === 8);
-  const HOLD = [ // [質問, 場, 自分の手札, 数える形, 割合, 覚え方]
+  const HOW = { hit: (o, b) => o[0] >> 2 === o[1] >> 2 || o.some(c => b.some(q => q >> 2 === c >> 2)), top: (o, b) => { const t = Math.max(...b.map(c => c >> 2)); return o.some(c => c >> 2 === t); }, flush: FL, one: o => o.some(c => (c & 3) === 1), fd: FD, three: T3, str: (o, b) => X.cat(X.score(o, b)) === 4 };
+  const HOLD = HE ? N2.HOLD.map(x => x.map((v, i) => i === 3 ? HOW[v] : v)) : [ // [質問, 場, 自分の手札, 数える形, 割合, 覚え方]
     ['もうフラッシュが完成している', 'Ks 9s 4s', '', FL, 18, '同じマーク3枚の場では、相手1人につき5〜6回に1回。相手が2人なら3回に1回くらいです。'],
     ['フラッシュが完成している', 'Ks 9s 4s', 'Qs 5s Jh Tc', FL, 14, '自分がそのマークを2枚持つと、相手の分が減ります。'],
     ['スリーカード以上を持っている', '8s 8h 3d', '', T3, 17, '場がペアなら、相手1人につき6回に1回くらい。4枚持つので、残りの8が手に入りやすいのです。'],
@@ -103,7 +129,20 @@ const PRO = (X => {
   ];
 
   /* ---------- 実践の解説に足す「海外コーチの見方」 ---------- */
+  function pre2(g, x, i) {
+    const h = g.P[i].hole, a = Math.max(h[0] >> 2, h[1] >> 2), b = Math.min(h[0] >> 2, h[1] >> 2), s = (h[0] & 3) === (h[1] & 3), seat = X.pos(g, i), late = /CO|BTN/.test(seat), o = [], R = X.RANK, fr = g.log.find(e => !e.st && e.k === 'raise'), from = fr && fr.i !== i ? X.pos(g, fr.i) : '', L = x.L;
+    const calls = g.P.filter((q, j) => j !== i && !q.folded && q.acted && q.bet === g.cur).length - (g.raises ? 1 : 0), eff = Math.min(g.P[i].stack, Math.max(...X.live(g).filter(q => q !== g.P[i]).map(q => q.stack + q.bet)));
+    if (a !== b && g.raises === 1 && from) { const w = [12, 11, 10].filter(z => z !== a && z !== b && z > b).map(z => R[z]); if (a > 8 && b < 11 && w.length) o.push(`${from}の席で上げた人が持ちやすいのは、${R[a]}${R[a] === 'A' ? 'K・AQ' : ''}や大きいペアです。${R[a]}が場に出ても、同じ${R[a]}のペアで残り札（${R[b]}）が負けることがあります。`); }
+    if (g.raises > 1) o.push(a === b && a > 9 || a === 12 && b === 11 ? '上げ合いになっても、戦える手です。上げ合いの相手は、大きいペアとAKが中心になります。' : `上げ合いの相手は、大きいペアとAKが中心です。${a === 12 ? 'あなたのAは相手のAAとAKを減らしますが、' : ''}ペアができても負けていることが増えます。`);
+    if (a === b && a < 9 && L.call > X.BB) o.push(`3枚目が出るのは約12%。出た時に大きく取れるかは、残りチップで決まります。今は、払う額の約${Math.round(eff / L.call)}倍が残っています。15倍より少ないと、狙うだけでは割に合いません。`);
+    if (!g.raises && x.rec === 'raise') o.push(`最初に入る時は、コールではなく2.5倍に上げます。全員が降りればその場で勝ち、残っても「先に上げた人」として次の場で賭けやすくなります。`);
+    else if (!g.raises && x.rec === 'fold') o.push(late ? '後ろの席でも、つながりも同じマークもない弱い手は降ります。' : `同じ手でも、ボタンの席なら答えが変わることがあります。早い席では上位2割弱、ボタンでは上位4〜5割が目安です。`);
+    if (calls > 0 && s && a - b < 4) o.push(`もう${calls + 1}人が参加しています。人数が多いほど、フラッシュやストレートになる手の値打ちが上がり、ペアだけの手は下がります。`);
+    else if (seat === 'BB' && g.raises === 1) o.push('大ブラインドは割引で入れますが、フロップから先は先に動きます。上げた人の席が後ろなほど、広く守ります。');
+    return o.length ? { h: HEAD, p: o.slice(0, 2) } : null;
+  }
   function pre(g, x, i) {
+    if (HE) return pre2(g, x, i);
     const h = g.P[i].hole, r = h.map(c => c >> 2).sort((a, b) => b - a), u = [...new Set(r)], n = v => r.filter(y => y === v).length, o = [], sc = [0, 0, 0, 0]; h.forEach(c => sc[c & 3]++);
     const two = sc.filter(v => v > 1).length === 2, lone = u.filter(v => n(v) === 1 && v < 6 && !u.some(y => y !== v && Math.abs(y - v) <= 4)), as = h.some(c => c >> 2 === 12 && sc[c & 3] > 1), seat = X.pos(g, i), early = /UTG|LJ|HJ/.test(seat);
     const calls = g.P.filter((q, j) => j !== i && !q.folded && q.acted && q.bet === g.cur).length - (g.raises ? 1 : 0);
@@ -115,7 +154,7 @@ const PRO = (X => {
     else if (u.length === 4 && r[0] - r[3] <= 4 && r[0] < 11 && r[3] > 2) o.push(`真ん中の数字のつながりは、上にも下にもストレートを作れます。${two ? 'マークも2組そろい、大きな勝負にも使える形です。' : 'マークが2組そろえば、さらに強くなります。'}`);
     if (g.raises && calls > 0) o.push(`もう${calls + 1}人が参加しています。人数が多い時は、完成したら最強になる手（Aと同じマーク、上のつながり、大きいペア）を残し、2番目になりやすい手は外します。`);
     else if (seat === 'BB' && g.raises === 1) o.push('大ブラインドは割引で入れますが、フロップから先は先に動きます。海外の計算では、相手の席によって半分から3分の2ほどの手を降りています。');
-    return o.length ? { h: '海外コーチの見方', p: o.slice(0, 2) } : null;
+    return o.length ? { h: HEAD, p: o.slice(0, 2) } : null;
   }
   function view(g, x, i = 0) {
     if (!x.L) return null; if (x.pre) return pre(g, x, i); const b = g.board, h = g.P[i].hole, L = x.L, c = L.call, opp = x.opp, river = b.length > 4, o = [], k = kindOf(h, b), s = spr(g, i), z = ZONE[zone(s)];
@@ -138,13 +177,23 @@ const PRO = (X => {
     if (sc != null && me < 5) { const top = [12, 11, 10].find(q => !b.includes(q * 4 + sc)); if (h.includes(top * 4 + sc)) o.push(`${X.SUIT[sc]}\uFE0Eの${X.RANK[top]}を持っているので、相手に最強のフラッシュはありません（ブロッカー）。はったりの材料になりますが、使うのは「相手が1人」で「降りてくれそう」な時だけです。`); }
     if (river && !c && k.k !== 'lock') o.push('最後の賭けは「コールしてくる手に、何割勝てるか」で決めます。8割勝てるならポットいっぱい、7割強なら半分、それより低ければチェックが目安です。');
     if (river && c && x.rec === 'call') o.push('最後のコールは、まず「相手がはったりをする人か」で決めます。ブロッカーは、迷った時の最後のひと押しです。');
-    return o.length ? { h: '海外コーチの見方', p: o } : null;
+    return o.length ? { h: HEAD, p: o } : null;
   }
 
   /* ---------- お題（同じ場面が続けて来る練習） ---------- */
   const rk = h => h.map(c => c >> 2).sort((a, b) => b - a), prs = h => { const r = rk(h); return [...new Set(r.filter((x, i) => r.indexOf(x) !== i))]; }, trip = h => rk(h).some((x, _, a) => a.filter(y => y === x).length > 2);
   const suitA = h => h.some(c => c >> 2 === 12 && h.some(d => d !== c && (d & 3) === (c & 3)));
-  const THEME = {
+  const two = h => { const a = Math.max(h[0] >> 2, h[1] >> 2), b = Math.min(h[0] >> 2, h[1] >> 2); return [a, b, (h[0] & 3) === (h[1] & 3)]; };
+  const THEME = HE ? {
+    free: ['なし（ふつうに配る）'],
+    aa: ['大きいペア', 'J以上のペアが続けて来ます。上げて入り、場にもっと大きいカードが出た時に止まる練習です。', h => { const [a, b] = two(h); return a === b && a > 8; }],
+    ak: ['AKとAQ', '強いAが続けて来ます。当たった時に取り、外れた時に小さく済ませる練習です。', h => { const [a, b] = two(h); return a === 12 && (b === 11 || b === 10); }],
+    pair: ['小さいペア', '2〜10のペアが来ます。3枚目が出なければ、すぐに降りる練習です。', h => { const [a, b] = two(h); return a === b && a < 9; }],
+    run: ['つながった2枚', '同じマークで、つながった2枚が来ます。安く入り、役か待ちができなければ降りる練習です。', h => { const [a, b, s] = two(h); return s && a - b < 3 && a !== b && a > 3 && a < 11; }],
+    suit: ['Aと同じマーク', 'Aのフラッシュを狙える手が来ます。待ちの値段を計算する練習です。', h => { const [a, b, s] = two(h); return s && a === 12 && b < 9; }],
+    btn: ['ボタンの席', 'いつも最後に動ける席です。広く参加して、相手の弱さを使う練習です。', null, 'BTN'],
+    bb: ['大ブラインドの席', '割引で参加できるけれど、先に動く席です。守る手と捨てる手を分ける練習です。', null, 'BB']
+  } : {
     free: ['なし（ふつうに配る）'],
     aa: ['Aのペア', 'AAが続けて来ます。上げて入り、フロップで伸びなければ手を引く練習です。', h => prs(h).includes(12) && !trip(h)],
     pair: ['ペアとセット', '5〜Kのペアが来ます。セットにならなければ降りる、深さに合わせて入れる練習です。', h => { const p = prs(h); return p.length && !p.includes(12) && p[0] > 2 && !trip(h); }],
@@ -157,7 +206,7 @@ const PRO = (X => {
     const t = THEME[k]; if (!t || k === 'free') return null; const n = g.P.length;
     if (t[3]) g.btn = ((t[3] === 'BTN' ? 0 : n === 2 ? 1 : n - 2) - 1 + n) % n; // start が次の人へ進める分を戻しておく
     if (!t[2]) return null; const d = X.rest([]);
-    for (let i = 0; i < 20000; i++) { X.draw(d, 4); if (t[2](d.slice(0, 4))) { const r = d.slice(4); X.draw(r, r.length); return [...d.slice(0, 4), ...r]; } }
+    for (let i = 0; i < 20000; i++) { X.draw(d, X.HN); if (t[2](d.slice(0, X.HN))) { const r = d.slice(X.HN); X.draw(r, r.length); return [...d.slice(0, X.HN), ...r]; } }
     return null;
   }
 
@@ -167,7 +216,7 @@ const PRO = (X => {
     const g = X.replay(R), o = []; let z = -1; g.log.forEach((e, k) => { if (e.i) return; z++; if (!e.st) return; const s = X.replay(R, k), h = s.P[0].hole; o.push([k, z, zone(spr(s)), X.live(s).length - 1, face(s.board).k, kindOf(h, s.board).k, Math.round(((e.b || 0) - (s.P[0].bet || 0)) / X.BB)]); }); return o;
   }
 
-  const SRC = [ // [種類, 名前, 住所, 取り入れたこと]
+  const SRC = HE ? [] : [ // [種類, 名前, 住所, 取り入れたこと]
     ['動画', 'GTO Wizard「Preflop Mechanics in PLO」', 'https://www.youtube.com/watch?v=uSWTUDln92o', '4枚の「まとまり」、最初の席で参加する割合、AAを相手にした時の手選び。手札表の作り直しにも使いました'],
     ['動画', 'JNandez「The PLO Blueprint Every Player Needs」', 'https://www.youtube.com/watch?v=UkQeXnJfD6E', '浅い時の「役＋待ち」、2人が全部入れた時に降りる考え方'],
     ['動画', 'JNandez「Mastering 3-Bet Pots Out of Position」', 'https://www.youtube.com/watch?v=c8dEV3znbSQ', '場の顔で、賭けるかチェックかを変える'],

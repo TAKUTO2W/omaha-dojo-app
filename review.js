@@ -7,15 +7,15 @@ const REVIEW = ((X, H4, V) => {
 
   // 最初のラウンドの打ち方から、その人の手札の範囲を決める
   function preRange(g, i) {
-    let raises = 0, limp = false, out = null, up = 0; const n = g.P.length, s = X.pos(g, i);
+    let raises = 0, limp = false, out = null, up = 0, from; const n = g.P.length, s = X.pos(g, i);
     for (const e of g.log) {
       if (e.st) break;
       if (e.i === i && e.k !== 'fold') {
-        const B = X.bounds(n, s, raises, limp, up > 0), need = e.c / (e.q + e.c || 1);
+        const B = X.bounds(n, s, raises, limp, up > 0, from), need = e.c / (e.q + e.c || 1);
         if (e.k === 'raise') { out = [Math.min(1, B.up * 1.25)]; up++; }
         else { let hi = e.c ? B.enter * 1.15 : 1; if (raises && need < .27) hi += need < .15 ? .3 : .12; hi = Math.min(1, hi); if (out && up) hi = Math.min(hi, Math.max(out[0], .08)); out = [hi, Math.min(B.up, hi * .6), .35]; }
       }
-      if (e.k === 'raise') raises++; else if (e.k === 'call' && e.c && !raises) limp = true;
+      if (e.k === 'raise') { raises++; from ??= X.pos(g, e.i); } else if (e.k === 'call' && e.c && !raises) limp = true;
     }
     return out || [1];
   }
@@ -29,7 +29,7 @@ const REVIEW = ((X, H4, V) => {
     const last = L[mine[mine.length - 1]].st;
     for (let run = 0; run < runs; run++) {
       const r = V.rng((R.d[0] * 7919 + R.d[5] * 104729 + R.b * 31 + run * 1299709) | 0), big = {}; let solo = null; // solo=1対1になってからの相手
-      const make = i => big[i] || (big[i] = V.sample(preRange(g, i), R.d.slice(4 * R.n, 4 * R.n + 3), 1300, r));
+      const make = i => big[i] || (big[i] = V.sample(preRange(g, i), R.d.slice(X.HN * R.n, X.HN * R.n + 3), 1300, r));
       let nd = 0;
       for (let st = 1; st <= last; st++) {
         const idx = L.map((e, k) => k).filter(k => L[k].st === st); if (!idx.length) continue;

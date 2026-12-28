@@ -6,10 +6,11 @@
 // add=足した年月（いちばん新しい月の問題に「新着」が付く） / nx=続けて出す対比の問題 / chk=test.js で確かめる数字
 var DRILL = (() => {
   const X = typeof PLO !== 'undefined' ? PLO : require('./engine.js');
-  const TOPIC = { pre: '最初の4枚', two: '2枚使う決まり', draw: '待ちの質', made: '完成した役の強さ', push: '攻めどき', odds: '払う額と勝率', ctrl: '小さく進める', spr: '残りチップの深さ', many: '人数', face: '場の顔', plan: '賭ける計画', block: 'ブロッカー' };
+  const HE = X.HE, Q2 = HE ? (typeof NLH !== 'undefined' ? NLH : require('./nlh.js')) : null, TOP = h => HE ? HAND4.top(h) : 0;
+  const TOPIC = HE ? { pre: '最初の2枚', two: '役ともう1枚の強さ', draw: '待ちの質', made: '完成した役の強さ', push: '攻めどき', odds: '払う額と勝率', ctrl: '小さく進める', spr: '残りチップの深さ', many: '人数', face: '場の顔', plan: '賭ける計画', block: 'ブロッカーとはったり' } : { pre: '最初の4枚', two: '2枚使う決まり', draw: '待ちの質', made: '完成した役の強さ', push: '攻めどき', odds: '払う額と勝率', ctrl: '小さく進める', spr: '残りチップの深さ', many: '人数', face: '場の顔', plan: '賭ける計画', block: 'ブロッカー' };
   const OPEN = { pot: 1.5, cur: 1 };
 
-  const SCN = [
+  const SCN = HE ? Q2.SCN : [
     /* ---- 最初の4枚（単位は大ブラインドの何倍か） ---- */
     { id: 'p1', lv: 1, t: 'pre', st: 0, h: 'Ks Kd 7h 2c', seat: '最初に動く席', s: ['後ろに5人残っている'], ...OPEN, ch: 'FCR', a: 'F', nx: 'p2',
       hint: '4枚のうち、何枚が働いていますか？',
@@ -532,7 +533,8 @@ var DRILL = (() => {
   const potNow = s => s.pot + (s.bets || []).reduce((a, x) => a + x[2], 0);
   const callAmt = s => cur(s) - (s.mine || 0);
   const need = s => callAmt(s) / (potNow(s) + callAmt(s));
-  const maxTo = s => X.maxTo(potNow(s), cur(s), s.mine || 0);
+  // ホールデムは上限がないので、「ふつうの額」のレイズにする（最初=2.5、上げ返し=3倍・先に動く席は4倍、場が開いた後はポットの約4分の3を上乗せ）
+  const maxTo = s => HE ? (s.st ? Math.round(cur(s) + .75 * (potNow(s) + callAmt(s))) : s.cur <= 1 ? (/小ブラインド/.test(s.seat) ? 3 : 2.5) : Math.round(s.cur * (s.mine > 2 ? 2.4 : /ブラインド/.test(s.seat) ? 4 : 3) * 2) / 2) : X.maxTo(potNow(s), cur(s), s.mine || 0);
 
   // 次の1枚でストレート以上に良くなるカードと、そのうち「最強になる」カード。
   // ストレートはその場の最強だけを数える。フラッシュ以上は、同じ種類の役の中で一番上なら数える（Aのフラッシュなど）
@@ -547,7 +549,7 @@ var DRILL = (() => {
       const B = [...bd, z], e = X.best(h, B), k = X.cat(e.s), d = X.rest([...h, ...B]), top = {}; // 役の種類ごとに、勝てる組の数と一番強い組
       for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++) { const s = X.pairScore(d[i], d[j], B); if (s > e.s) { const q = X.cat(s), t = top[q] = top[q] || { n: 0, s: 0 }; t.n++; if (s > t.s) { t.s = s; t.o = [d[i], d[j]]; } } }
       const ks = Object.keys(top).map(Number), w = !ks.length ? 2 : k >= 5 && !top[k] ? 1 : 0;
-      let by = ''; if (ks.length) { const q = !w && top[k] ? k : ks.sort((a, b) => top[b].n - top[a].n)[0], t = top[q], r = three(t.o, t.s, B); by = w ? X.CAT[Math.min(...ks)] : (q === 5 ? pair([t.o.slice().sort((x, y) => (y >> 2) - (x >> 2))[0]], q) : pair(t.o, q)) + 'を持つ人の' + show(t.o, r); }
+      let by = ''; if (ks.length) { const q = !w && top[k] ? k : ks.sort((a, b) => top[b].n - top[a].n)[0], t = top[q], z2 = HE ? X.best(t.o, B) : null, uo = HE ? z2.hole : t.o, r = HE ? z2.board : three(t.o, t.s, B); by = w ? X.CAT[Math.min(...ks)] : (q === 5 ? pair([uo.slice().sort((x, y) => (y >> 2) - (x >> 2))[0]], q) : pair(uo, q)) + 'を持つ人の' + show(uo, r); }
       const n = show(e.hole, e.board), hh = pair(e.hole, k), key = k === 5 ? [k, w].join() : [k, hh, n, w, by].join(), m = M.get(key);
       if (m) m.c.push(z); else M.set(key, { c: [z], h: hh, n, w, by, k });
     }
@@ -565,6 +567,11 @@ var DRILL = (() => {
   // 賭けてくる相手の手札の見積もり。lv 1=賭け 2=レイズ。上位の完成役と、大きな待ちを残す
   function range(h, bd, lv, n) {
     const d = X.rest([...h, ...bd]), L = [];
+    if (HE) { // 参加しそうな手札（上位45%）を全部ならべ、強い方から取る。待ちは半分、リバーは外れた手のはったりも少し入れる。lv 0=コールした人（はったりなし）
+      for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++) { const o = [d[i], d[j]]; if (TOP(o) < .45) L.push([o, X.score(o, bd)]); }
+      L.sort((a, b) => b[1] - a[1]); const st = bd.length - 3, top = Math.round(L.length * (lv > 1 ? .12 : [.3, .26, .24][st])), low = L.length - (st > 1 && lv ? Math.round(L.length * (lv > 1 ? .012 : .08)) : 0);
+      const R = L.filter((x, i) => i < top || i >= low || st < 2 && (st < 1 || i % 2) && X.bigOuts(x[0], bd).length >= (lv > 1 ? 12 : 8)).map(x => x[0]); X.draw(R, Math.min(n, R.length)); return R.slice(0, n);
+    }
     for (let i = 0; i < n; i++) { X.draw(d, 4); const o = d.slice(0, 4); L.push([o, X.score(o, bd)]); }
     // 上位から決まった数だけ取る（同じ強さの手が並んでも、範囲が急に広がらないようにする）
     L.sort((a, b) => b[1] - a[1]); const top = Math.round(n * (lv > 1 ? .1 : .22));
@@ -582,6 +589,8 @@ var DRILL = (() => {
     return t ? w / t : 0;
   }
   const versusRange = (h, bd, lv, n = 500, runs = 6) => against(h, bd, range(h, bd, lv, n), runs);
+  // 場面の全員に勝てる割合。ホールデムでは、コールで残っている人にも勝つ必要がある分を掛ける（おおよその見積もり）
+  const versusAll = (s, h, bd, n, runs) => { let e = versusRange(h, bd, heat(s), n, runs); if (HE) for (const x of s.bets || []) if (x[1] === 'c') e *= Math.min(1, versusRange(h, bd, 0, n, runs) * 1.05); return e; };
   const heat = s => s.bets && s.bets.some(x => x[1] === 'r') ? 2 : 1;
 
   // 答えがはっきりしている場面だけを、その場で作る（相手1人がポットと同じ額を賭けた。必要な勝率は約33%）
@@ -628,8 +637,8 @@ var DRILL = (() => {
       const d = X.rest([]); X.draw(d, 2 + st); const b = d.slice(0, 2 + st), pool = d.slice(2 + st);
       const R = range([], b, 1, 260); // 相手の手札は場ごとに1回だけ作り、使い回す
       for (let i = 0; i < 80; i++) {
-        X.draw(pool, 4); const h = pool.slice(0, 4).sort((x, y) => y - x);
-        if (X.pre(h) < 32) continue;
+        X.draw(pool, X.HN); const h = pool.slice(0, X.HN).sort((x, y) => y - x);
+        if (X.pre(h) < (HE ? 55 : 32)) continue;
         const cat = X.cat(X.score(h, b)); if (want === 'F' && cat > 3) continue;
         const n = X.bigOuts(h, b).length;
         if (want === 'F' && n < 4 && cat < 2 && !(cat === 1 && Math.random() < .15)) continue; // 迷わず降りる手は出さない
@@ -637,13 +646,13 @@ var DRILL = (() => {
         if (!ok(against(h, b, R.filter(o => !o.some(c => h.includes(c))).slice(0, 50), 3))) continue;
         const o = outs(h, b);
         if (want === 'F' && o.nut.length >= 9) continue;
-        if (want === 'C' && cat < 3 && o.all.length && o.nut.length < o.all.length / 3) continue; // 数字は足りても、完成後に負けやすい手は出さない
+        if (want === 'C' && cat < (HE ? 1 : 3) && o.all.length && o.nut.length < o.all.length / 3) continue; // 数字は足りても、完成後に負けやすい手は出さない
         const e = versusRange(h, b, 1, 500, 8); if (!ok(e)) continue;
         return { h, b, st, a: want, e, o, bt: X.beaten(h, b), cat };
       }
     }
     return null;
   }
-  return { SCN, NEW, TOPIC, cur, potNow, callAmt, need, maxTo, outs, rows, versusRange, heat, make, view };
+  return { SCN, NEW, TOPIC, cur, potNow, callAmt, need, maxTo, outs, rows, versusRange, versusAll, heat, make, view };
 })();
 if (typeof module !== 'undefined') module.exports = DRILL;

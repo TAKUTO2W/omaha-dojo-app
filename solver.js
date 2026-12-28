@@ -9,6 +9,10 @@ const SOLVER = ((X, H4) => {
   // spec: [上位何%までか, その中でも特に強い側の境目, 強い側の割合]。例 [.36,.07,.3] = 上位36%まで。ただし上位7%は3割だけ（残りは上げていたはず）
   function sample(spec, dead, n, r) {
     const d = X.rest(dead), [hi, lo = 0, k = 1] = spec, hs = [], w = [];
+    if (X.HE) { // 2枚なら全部で1,300組ほど。くじ引きではなく、当てはまる組を全部入れる（多すぎる時だけ、かたよらないように選ぶ）
+      for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++) { const h = [d[i], d[j]].sort((a, b) => b - a), q = H4.top(h); if (q <= hi) { hs.push(h); w.push(q < lo ? k : 1); } }
+      if (hs.length <= n) return { h: hs, w }; const o = []; for (let t = 0; o.length < n && t < n * 60; t++) { const i = r() * hs.length | 0; if (r() < w[i]) o.push(hs[i]); } return { h: o, w: o.map(() => 1) };
+    }
     for (let t = 0; hs.length < n && t < n * 400; t++) { pick(d, 4, r); const h = [d[0], d[1], d[2], d[3]].sort((a, b) => b - a), q = H4.top(h); if (q > hi) continue; if (q < lo && r() > k) continue; hs.push(h); w.push(1); }
     return { h: hs, w };
   }
@@ -143,8 +147,15 @@ const SOLVER = ((X, H4) => {
   const finish = g => { let x; while (!(x = g.next()).done); return x.value; };
 
   /* ---------- 手の種類 ---------- */
-  const KIND = ['フルハウス以上', 'フラッシュ', 'ストレート', 'スリーカード', 'ツーペア', 'ワンペアと大きな待ち', '待ちだけ', 'ワンペア', '何もない'];
-  function kind(h, bd) { const k = X.cat(X.score(h, bd)); if (k >= 6) return 0; if (k === 5) return 1; if (k === 4) return 2; if (k === 3) return 3; if (k === 2) return 4; const d = bd.length < 5 && X.bigOuts(h, bd).length >= 9; return k ? (d ? 5 : 7) : d ? 6 : 8; }
+  const KIND = X.HE ? ['フルハウス以上', 'フラッシュ', 'ストレート', 'スリーカード', 'ツーペア', '一番上のペア以上', '大きな待ち', '弱いペア', '何もない'] : ['フルハウス以上', 'フラッシュ', 'ストレート', 'スリーカード', 'ツーペア', 'ワンペアと大きな待ち', '待ちだけ', 'ワンペア', '何もない'];
+  // ホールデム: 場だけでできている役は、自分の役に数えない
+  function kind2(h, bd) {
+    const s = X.score(h, bd), k = X.cat(s), B = bd.map(c => c >> 2), n = v => B.filter(x => x === v).length, x = h[0] >> 2, y = h[1] >> 2, top = Math.max(...B);
+    if (bd.length > 4 && s === X.evN([], bd)) return 8; if (k > 3) return k >= 6 ? 0 : k === 5 ? 1 : 2;
+    const mine = x === y ? 2 + n(x) : Math.max(n(x), n(y)) + 1; if (k === 3 && mine > 2) return 3; if (k === 2 && x !== y && n(x) === 1 && n(y) === 1) return 4;
+    const pr = x === y ? x : Math.max(n(x) ? x : -1, n(y) ? y : -1); if (pr >= top) return 5; if (bd.length < 5 && X.bigOuts(h, bd).length >= 8) return 6; return pr >= 0 ? 7 : 8;
+  }
+  function kind(h, bd) { if (X.HE) return kind2(h, bd); const k = X.cat(X.score(h, bd)); if (k >= 6) return 0; if (k === 5) return 1; if (k === 4) return 2; if (k === 3) return 3; if (k === 2) return 4; const d = bd.length < 5 && X.bigOuts(h, bd).length >= 9; return k ? (d ? 5 : 7) : d ? 6 : 8; }
   // 範囲の中の強さの順番（0=弱い 1=強い）
   function ranks(eq, side, wo) { const c = side ? eq.b : eq.a, v = []; for (let i = 0; i < c; i++) { let s = 0, m = 0; for (let j = 0; j < (side ? eq.a : eq.b); j++) { const o = side ? j * eq.b + i : i * eq.b + j; s += (side ? eq.M[o] - eq.E[o] : eq.E[o]) * wo[j]; m += eq.M[o] * wo[j]; } v.push(m ? s / m : 0); } const o = v.map((_, i) => i).sort((x, y) => v[x] - v[y]), q = []; o.forEach((i, k) => q[i] = (k + .5) / c); return { v, q }; }
   // 見つもりで範囲をしぼる（3人以上が残っていた場など、1対1で解けない時に使う）
