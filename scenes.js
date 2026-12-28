@@ -82,8 +82,8 @@ var DRILL = (() => {
       why: ['13枚で完成しますが、最強になるのは5の3枚だけです。', '6が出ると10と7、7が出るとJと10、10が出るとQとJに負けます。', '勝率だけなら必要な分に近く見えます。でも残りチップが多いので、完成したのに負けて大きく失います。'],
       rule: '場の数字より「下」で待つストレートは、大きく賭けられたら捨てる。' },
     { id: 'f4', lv: 1, t: 'draw', st: 1, h: 'Qs Jd Tc 3h', b: '9h 8d 2c', pot: 10, one: 1, pos: 1, bets: [['相手', 'b', 10]], ch: 'FC', a: 'C', chk: { outs: 13, nut: 13, need: 33 },
-      hint: '完成する枚数は、7・6・5・4の手と同じです。中身はどうですか？',
-      why: ['同じ13枚でも、今回は13枚すべてが最強のストレートになります。', '残り2回のどちらかで完成するのは約50%です。', '次の1枚だけなら約29%で少し足りませんが、後から動ける席なので、完成後に追加で取れます。'],
+      hint: 'どのカードが出たらストレートになりますか？ その時、もっと上のストレートを作れる人はいますか？',
+      why: ['ストレートになるカードは13枚。どれが出ても、あなたより上のストレートを作れる人はいません（下の表）。', '残り2回のどちらかで完成するのは約50%です。', '次の1枚だけなら約29%で少し足りませんが、後から動ける席なので、完成後に追加で取れます。'],
       rule: '枚数だけでなく「最強になる枚数」で決める。場より「上」で待つ。' },
     { id: 'f5', lv: 1, t: 'made', st: 1, h: 'Js Tc 8h 6h', b: 'Kh 7h 3h', pot: 10, bets: [['1人目', 'b', 10], ['2人目', 'r', 40]], ch: 'FCR', a: 'F',
       hint: 'フラッシュは完成しています。それに勝つフラッシュは何種類ありますか？',
@@ -98,7 +98,7 @@ var DRILL = (() => {
       why: ['役はAのワンペアだけです。', 'Jと10、10と6、6と5の組は、もうストレートが完成しています。セットやツーペアもいます。', '3枚目のAが次に出るのは約4%。出てもストレートには負けたままです。'],
       rule: 'AAはフロップで伸びなければ、ただのワンペア。未練を残さない。' },
     { id: 'f8', lv: 2, t: 'push', st: 1, h: 'Ah Ac Kh 4d', b: 'Th 7h 2c', pot: 10, one: 1, bets: [['相手', 'b', 10]], ch: 'FCR', a: 'R',
-      hint: '同じAAですが、今回は何が付いていますか？',
+      hint: 'AAのほかに、何が付いていますか？',
       why: ['AAに、最強のフラッシュ待ちが付いています。', '相手がツーペアやセットでも、フラッシュなどで逆転する道があります。', 'レイズで相手が降りれば、その場で勝てます。勝ち方が2つある形です。'],
       rule: 'AAで攻めてよいのは「最強の待ち」が付いているとき。' },
     { id: 'f9', lv: 2, t: 'push', st: 1, h: 'Js Tc 4d 3h', b: 'Qc 9h 8d', pot: 10, one: 1, bets: [['相手', 'b', 10]], ch: 'FCR', a: 'R', chk: { beat: 0 },
@@ -350,8 +350,8 @@ var DRILL = (() => {
       why: ['Kが出るとAと10、10が出るとAとKやKと9、9が出るとKと10に負けます。', '最強になるのは8が出たときだけです。', '勝率だけなら必要な分に近く見えます。でも、完成したのに負けて大きく失うことが多い手です。'],
       rule: '場がQ・Jなら、欲しいのはAとK。10・9・8では下側になる。' },
     { id: 'f41', add: '2026-12', lv: 2, t: 'draw', st: 1, h: 'As Kd Tc 4h', b: 'Jh Qc 2s', pot: 10, one: 1, pos: 1, bets: [['相手', 'b', 10]], ch: 'FC', a: 'C', chk: { outs: 13, nut: 13, need: 33 },
-      hint: '同じ場で、手札がA・K・10になりました。上はいますか？',
-      why: ['同じ13枚待ちで、今度は13枚すべてが最強になります。', '残り2回のどちらかで完成するのは約50%です。', '相手は1人で、あなたは後から動けます。完成後に取れる分も大きくなります。'],
+      hint: 'どのカードが出たらストレートになりますか？ もっと上のストレートを作れる人はいますか？',
+      why: ['ストレートになるカードは13枚。どれが出ても、あなたより上のストレートを作れる人はいません（下の表）。', '残り2回のどちらかで完成するのは約50%です。', '相手は1人で、あなたは後から動けます。完成後に取れる分も大きくなります。'],
       rule: '上側の待ちは続ける、下側の待ちは降りる。枚数が同じでも答えは逆。' },
 
     /* ---- 追加 2026-12: ターン ---- */
@@ -440,7 +440,7 @@ var DRILL = (() => {
       why: ['Aと10が同じマークで、最強のフラッシュを狙えます。', '10・9・8はすき間なく並んでいます。', '良い所が2つ重なるので、最初の席でも参加できます。'],
       rule: '早い席は「最強のフラッシュ」と「すき間のないつながり」の両方を求める。' },
     { id: 'p32', add: '2026-12', pro: 1, lv: 3, t: 'pre', st: 0, h: 'As Ts 9h 6d', seat: '最初に動く席', s: ['後ろに5人残っている'], ...OPEN, ch: 'FCR', a: 'F',
-      hint: 'さっきの手と、8が6に変わっただけです。',
+      hint: '9と6の間は、いくつ空いていますか？',
       why: ['9と6の間にすき間が2つできました。', 'すき間があると、完成するストレートの数が減ります。', '後ろの席なら参加できますが、後ろに5人いる席では1歩足りません。'],
       rule: 'つながりのすき間1つで、早い席の答えは変わる。' },
     { id: 'p33', add: '2026-12', pro: 1, lv: 3, t: 'pre', st: 0, h: 'Js Ts 5h 4h', seat: 'ボタン（いつも最後に動ける席）', s: ['1つ手前の人が3.5に上げ、あなたが12に上げ返した', 'その人が、さらに37.5まで上げてきた'], pot: 51, cur: 37.5, mine: 12, ch: 'FC', a: 'C', nx: 'p34', chk: { need: 33 },
@@ -468,7 +468,7 @@ var DRILL = (() => {
       why: ['一番下のセットですが、残りが浅い勝負です。', '相手はツーペアや大きな待ちでも、全部入れて付き合います。', '負けている上のセットは、組み合わせがとても少ないです。'],
       rule: '残りがポットの4倍までなら、セットは全部入れる。' },
     { id: 'f43', add: '2026-12', pro: 1, lv: 3, t: 'spr', st: 1, h: '7s 7d Ah Jc', b: 'Kh Ts 7c', pot: 10, one: 1, bets: [['あなた', 'b', 10], ['相手', 'r', 40]], mine: 10, note: '残りチップは2人とも、あと400ある', ch: 'FCR', a: 'C', chk: { need: 33 },
-      hint: '同じセットです。残りがとても深い時、ここで上げ返して全部入れてくるのは誰ですか？',
+      hint: '残りがとても深い時、ここで上げ返して全部入れてくるのは誰ですか？',
       why: ['深い勝負で全部入れてくる相手は、上のセットが多くなります。', '上げ返すと、弱い手だけが降りて、強い手だけが残ります。', '降りるほど弱くもありません。コールして次のカードを見ます。'],
       rule: '同じセットでも、深くなったら賭け合いを1回で止める。' },
     { id: 'f44', add: '2026-12', pro: 1, lv: 2, t: 'spr', st: 1, h: 'As Ac Kd 4d', b: '8h 5c 2s', pot: 24, one: 1, bets: [['相手', 'b', 24]], note: '相手はこれで全額。この先の追加の賭けはない', s: ['最初の4枚で上げ合い、ポットが大きくなっている'], ch: 'FC', a: 'C', nx: 'f45', chk: { need: 33 },
@@ -476,7 +476,7 @@ var DRILL = (() => {
       why: ['必要な勝率は約33%です。', '場は小さくばらばらで、相手の待ちやペアにも勝てています。', '全部入った後は、もう賭けられません。勝率だけで決められます。'],
       rule: '残りがポット1回分なら、静かな場のAAは降りない。' },
     { id: 'f45', add: '2026-12', pro: 1, lv: 2, t: 'spr', st: 1, h: 'As Ac Kd 4d', b: '8h 5c 2s', pot: 24, one: 1, bets: [['あなた', 'b', 24], ['相手', 'r', 96]], mine: 24, note: '残りチップは2人とも、あと300以上ある', ch: 'FCR', a: 'F', chk: { need: 33 },
-      hint: '同じAAです。レイズしてきた相手は、どんな手ですか？',
+      hint: '深い勝負で大きく上げ返してくる相手は、どんな手ですか？',
       why: ['大きく上げ返す相手は、セットやツーペアが中心です。', 'AAのままでは約3割しか勝てず、伸びる道もほとんどありません。', 'しかも、この後にまだ300以上の賭けが待っています。'],
       rule: '深い勝負のAAは、上げ返されたら手放す。' },
     { id: 'f46', add: '2026-12', pro: 1, lv: 2, t: 'face', st: 1, h: 'As Ad Qh 8c', b: 'Jd 5c 4s', pot: 24, one: 1, s: ['最初の4枚で上げ返したのはあなた', '残りチップはポットの約3倍半'], bets: [], ch: 'KB', a: 'B', nx: 'f47',
@@ -484,7 +484,7 @@ var DRILL = (() => {
       why: ['J・5・4のばらばらの場は、相手が当たりにくい場です。', '今勝っているうちに賭けて、相手の「たまたま伸びる1枚」に払わせます。', '海外の計算でも、この形のAAはほとんどが大きく賭けています。'],
       rule: '先に上げた側は、低くてばらばらの場で大きく賭ける。' },
     { id: 'f47', add: '2026-12', pro: 1, lv: 2, t: 'face', st: 1, h: 'As Ad Qh 8c', b: '9s 8d 6c', pot: 24, one: 1, s: ['最初の4枚で上げ返したのはあなた', '残りチップはポットの約3倍半'], bets: [], ch: 'KB', a: 'K',
-      hint: '手札はさっきと同じです。この場は、誰の手札に合いますか？',
+      hint: 'この場の3枚は、あなたとコールした相手の、どちらの手札に合いますか？',
       why: ['9・8・6は、コールした相手のつながった手にぴったり合います。', '相手にはストレート、セット、ツーペアが多くあります。', '海外の計算では、上げ返した側はこの場でほとんど全部チェックします。'],
       rule: '同じAAでも、つながった場ではまずチェック。場の顔で決める。' },
     { id: 'f48', add: '2026-12', pro: 1, lv: 2, t: 'face', st: 1, h: 'Ks Qd Js 9h', b: '8h 8c 3d', pot: 8, one: 1, pos: 1, s: ['最初の4枚で上げたのはあなた'], checks: 1, bets: [], ch: 'KB', a: 'B',
@@ -536,6 +536,23 @@ var DRILL = (() => {
 
   // 次の1枚でストレート以上に良くなるカードと、そのうち「最強になる」カード。
   // ストレートはその場の最強だけを数える。フラッシュ以上は、同じ種類の役の中で一番上なら数える（Aのフラッシュなど）
+  // 待ちの表: どのカードが出ると、手札のどの2枚で何ができて、誰に負けるか
+  // [{ c:出るカード, h:手札から使う2枚, n:できる役, w:2=負けない 1=同じ役の中では一番上 0=上がいる, by:負ける相手 }]
+  function rows(h, bd) {
+    const M = new Map(), R = c => X.RANK[c >> 2], S = c => X.SUIT[c & 3], num = c => c[0] >> 2 === 12 && c.some(q => q >> 2 === 0) ? [...c.slice(1), c[0]] : c;
+    const show = (o, b) => { const a = [...o, ...b].sort((x, y) => y - x), k = X.cat(X.ev5(...a)); return k === 4 ? 'ストレート ' + num(a.sort((x, y) => (y >> 2) - (x >> 2))).map(R).join('-') : k === 5 ? 'フラッシュ（一番上が' + R(a.sort((x, y) => (y >> 2) - (x >> 2))[0]) + '）' : X.name(X.ev5(...a)); };
+    const pair = (o, k) => o.slice().sort((x, y) => (y >> 2) - (x >> 2)).map(q => k === 5 ? S(q) + R(q) : R(q)).join('と');
+    const three = (o, s, B) => { for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) for (let l = j + 1; l < B.length; l++) if (X.ev5(...o, B[i], B[j], B[l]) === s) return [B[i], B[j], B[l]]; };
+    for (const z of X.bigOuts(h, bd)) {
+      const B = [...bd, z], e = X.best(h, B), k = X.cat(e.s), d = X.rest([...h, ...B]), top = {}; // 役の種類ごとに、勝てる組の数と一番強い組
+      for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++) { const s = X.pairScore(d[i], d[j], B); if (s > e.s) { const q = X.cat(s), t = top[q] = top[q] || { n: 0, s: 0 }; t.n++; if (s > t.s) { t.s = s; t.o = [d[i], d[j]]; } } }
+      const ks = Object.keys(top).map(Number), w = !ks.length ? 2 : k >= 5 && !top[k] ? 1 : 0;
+      let by = ''; if (ks.length) { const q = !w && top[k] ? k : ks.sort((a, b) => top[b].n - top[a].n)[0], t = top[q], r = three(t.o, t.s, B); by = w ? X.CAT[Math.min(...ks)] : (q === 5 ? pair([t.o.slice().sort((x, y) => (y >> 2) - (x >> 2))[0]], q) : pair(t.o, q)) + 'を持つ人の' + show(t.o, r); }
+      const n = show(e.hole, e.board), hh = pair(e.hole, k), key = k === 5 ? [k, w].join() : [k, hh, n, w, by].join(), m = M.get(key);
+      if (m) m.c.push(z); else M.set(key, { c: [z], h: hh, n, w, by, k });
+    }
+    return [...M.values()].sort((a, b) => b.w - a.w || b.c.length - a.c.length);
+  }
   function outs(h, bd) {
     const all = X.bigOuts(h, bd);
     const top = c => {
@@ -568,6 +585,43 @@ var DRILL = (() => {
   const heat = s => s.bets && s.bets.some(x => x[1] === 'r') ? 2 : 1;
 
   // 答えがはっきりしている場面だけを、その場で作る（相手1人がポットと同じ額を賭けた。必要な勝率は約33%）
+  // 状況の絵に使うデータ。席は時計回り（あなたの次の人から）。文（seat・s）の決まった言い回しから席と額を読み取る
+  // seats=[{ n:名前, act:'fold|check|call|bet|raise|blind|wait', amt, no:動いた順番, all:全額 }] / me=あなた / notes=絵にできない前置き
+  const SEAT = ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'], WHERE = [[/^最初に動く席/, 0], [/^ボタンの1つ手前/, 2], [/^ボタン/, 3], [/^小ブラインド/, 4], [/^大ブラインド/, 5]];
+  function view(s) {
+    let no = 0; const notes = [], me = { n: 'あなた', act: 'wait', amt: 0 };
+    if (s.st) {
+      const n = s.one ? 1 : s.checks || 2, seats = Array.from({ length: n }, (_, i) => ({ n: n === 1 ? '相手' : i + 1 + '人目', act: 'wait', amt: 0 })), all = /これで(全額|残り全部)/.test(s.note || '');
+      for (let i = 0; i < (s.checks || 0); i++) Object.assign(seats[i], { act: 'check', no: ++no });
+      for (const [w, k, x] of s.bets || []) Object.assign(w === 'あなた' ? me : seats.find(p => p.n === w), { act: { b: 'bet', r: 'raise', c: 'call' }[k], amt: x, no: ++no, all: all && w !== 'あなた' });
+      me.btn = !!s.pos;
+      return { seats, me, pot: s.pot, notes: [...(s.s || []), s.note || '残りチップは全員たっぷりある'] };
+    }
+    const P = SEAT.map(n => ({ n, act: 'wait', amt: 0 })), h = WHERE.find(w => w[0].test(s.seat))[1];
+    Object.assign(P[4], { act: 'blind', amt: .5 }); Object.assign(P[5], { act: 'blind', amt: 1 }); P[3].btn = true;
+    let last = -1, cur = 1, two = false; const done = new Set();
+    const put = (i, act, amt) => { if (done.has(i)) two = true; done.add(i); Object.assign(P[i], { act, amt: act === 'fold' ? P[i].amt : amt, no: act === 'fold' ? undefined : ++no }); if (act !== 'fold') { last = i; cur = amt; } };
+    const free = k => { const o = []; for (let i = h - 1; i >= 0 && o.length < k; i--) if (!done.has(i)) o.unshift(i); return o; }; // 席を言っていない人は、あなたのすぐ前から置く
+    for (const x of s.s) {
+      let m; const amt = +((x.match(/([\d.]+)に(?!動)/) || x.match(/([\d.]+)まで/) || [])[1] || 0);
+      if (/後ろに5人|誰もレイズ|前の人は全員|ほかは全員降り/.test(x)) continue; // 下の「残り」で決まる
+      if (/小ブラインドは降りた/.test(x)) { put(4, 'fold'); if (/2人がコールで参加/.test(x)) for (const i of [2, 3]) put(i, 'call', 1); }
+      else if ((m = x.match(/^1つ手前の人が([\d.]+)に上げ、あなたが([\d.]+)/))) { put(h - 1, 'raise', +m[1]); put(h, 'raise', +m[2]); }
+      else if (/^その人が、さらに/.test(x)) put(h - 1, 'raise', amt);
+      else if (/^あなたが/.test(x)) put(h, 'raise', amt);
+      else if ((m = x.match(/^(\d)つ(手?)前の(席の)?人が/))) put(h - m[1], 'raise', amt);
+      else if (/^次の人が/.test(x)) put(last + 1, /コール/.test(x) ? 'call' : 'raise', /コール/.test(x) ? cur : amt);
+      else if (/^1人が/.test(x)) put(free(s.s.some(y => /^2人がコール/.test(y)) ? 3 : 2)[0], 'raise', amt);
+      else if (/^もう1人がコール/.test(x)) put(last + 1, 'call', cur);
+      else if (/^2人がコールした/.test(x)) { put(last + 1, 'call', cur); put(last + 1, 'call', cur); }
+      else if ((m = WHERE.find(w => w[0].test(x)))) put(m[1], 'raise', amt);
+      else notes.push(x);
+    }
+    const second = two || done.has(h); // 2周目なら、まだ動いていない人はもう降りている
+    P.forEach((p, i) => { if (i !== h && !done.has(i) && (i < h || second)) p.act = 'fold'; });
+    const seats = [1, 2, 3, 4, 5].map(k => P[(h + k) % 6]);
+    return { seats, me: Object.assign(P[h], { pos: P[h].n }), pot: s.pot, sum: P.reduce((a, p) => a + p.amt, 0), cur: Math.max(...P.map(p => p.amt)), notes: [...notes, '残りチップは全員が100（単位は大ブラインドの何倍か）'] };
+  }
   function make() {
     const want = Math.random() < .5 ? 'F' : 'C', st = Math.random() < .65 ? 1 : 2;
     for (let t = 0; t < 60; t++) {
@@ -590,6 +644,6 @@ var DRILL = (() => {
     }
     return null;
   }
-  return { SCN, NEW, TOPIC, cur, potNow, callAmt, need, maxTo, outs, versusRange, heat, make };
+  return { SCN, NEW, TOPIC, cur, potNow, callAmt, need, maxTo, outs, rows, versusRange, heat, make, view };
 })();
 if (typeof module !== 'undefined') module.exports = DRILL;
