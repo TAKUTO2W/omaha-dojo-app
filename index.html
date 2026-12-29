@@ -35,7 +35,7 @@ nav a[aria-current]{background:var(--red);color:#fff}
 /* 遊ぶ */
 #play{background:var(--rail);color:#fff}
 #play .in{display:grid;gap:14px 18px;padding-block:14px 28px;align-items:start}
-@media(min-width:1040px){#play .in{grid-template-columns:minmax(0,1fr) 350px}#coach{grid-row:1/3;grid-column:2}}
+/* 解説は、どの幅でも卓の下に出す */#play .in{grid-template-columns:minmax(0,1fr);max-width:920px}@media(min-width:701px){#coach.coach p,#coach .lsn ul,#coach .ask{font-size:16px}#coach.coach{padding:22px 26px}#coach .opz>div{font-size:15px}}
 .table{--w0:128px;--cy:252px;--ry:186px;position:relative;container-type:inline-size;height:590px;font-variant-numeric:tabular-nums}
 .felt{position:absolute;inset:34px 34px 62px;border-radius:50%;background:radial-gradient(#cc2c3d,#a51b2a 62%,#7f1420);border:16px solid #2a0a0a;box-shadow:inset 0 0 0 2px #d9a441,inset 0 6px 26px #0008,0 0 0 2px #d9a441,0 0 0 6px #160406,0 14px 26px #0008}.felt::after{content:"";position:absolute;inset:17%;inset-inline:15%;border:2px solid #f0c46a55;border-radius:50%}
 .mid,.seat,.bet{position:absolute;transform:translate(-50%,-50%);left:calc(50% + var(--x,0)*(50% - var(--w0)/2));top:calc(var(--cy) + var(--y,0)*var(--ry))}
@@ -60,7 +60,6 @@ nav a[aria-current]{background:var(--red);color:#fff}
 .lsn h4{font-size:16px;margin:16px 0 6px;padding-top:12px;border-top:1px solid var(--line)}.lsn ul,#coach .ask{margin:0;padding-left:1.25em;font-size:15px}.lsn li,.ask li{margin-bottom:6px}#coach .ask{background:#fff3c4;color:#22090f;border-radius:10px;padding:10px 12px 6px 2em;font-weight:700}
 .sx6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}.sx6>div{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 6px;background:var(--soft);border-radius:8px;padding:6px}.sx6 b{font-size:20px;line-height:1}.sx6 small{grid-column:1/3;font-size:12px;line-height:1.3}.sx6 .g2{background:#d5f0dd}.sx6 .g1{background:#fff3c4}.sx6 .g0{opacity:.75}.sx6 .g0 b{color:var(--red)}.sx6>div{color:#22090f}.sx6 .g0{background:#ececef}
 .opz{display:grid;gap:6px}.opz>div{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.45}.opz>.b{background:#fff3c4;color:#22090f;border:2px solid var(--yel)}.opz .m{font-size:24px;line-height:1;flex:none;width:26px;text-align:center}.opz em{font-style:normal;font-size:12px;background:#22090f;color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px}
-@media(min-width:1040px){.bk{display:none}}
 /* カードを開く演出: 伏せたまま横に流れて、めくれる。--T=全体の時間 --e=もう過ぎた時間 */
 .flip{width:var(--w);height:calc(var(--w)*1.4);position:relative;perspective:420px;z-index:calc(9 - var(--i));animation:slide calc(var(--T)*var(--sl)) calc(var(--e)*-1) cubic-bezier(.3,.1,.2,1) both}
 .flip>span{position:absolute;inset:0;transform-style:preserve-3d;animation:peel calc(var(--T)*.36) calc(var(--T)*(var(--sl) + .06 + var(--i)*.055) - var(--e)) cubic-bezier(.35,0,.3,1) both}
@@ -85,7 +84,7 @@ nav a[aria-current]{background:var(--red);color:#fff}
 #me{width:min(100%,330px);top:auto;bottom:0;transform:translateX(-50%)}#me .c{--w:clamp(54px,8vw,70px)}#me .cs{gap:6px}#me .plate{width:auto;min-width:210px;display:flex;gap:14px;justify-content:center;align-items:center;margin-top:-4px;padding-inline:12px}#me .st{font-size:26px}#me>.coin{--u:19px;position:absolute;left:calc(100% - 4px);bottom:30px}#pot .coin{--u:14px;position:absolute;right:calc(100% + 8px);bottom:4px}#chl{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;font-size:13px;margin-top:8px}#chl span{display:inline-flex;gap:5px;align-items:center}#chl .coin{--u:20px}
 @media(max-width:700px){.plate>.face,.plate.fr>.face{width:27px;height:27px;top:auto;margin:0;left:2px;right:auto;bottom:1px}.plate.f,.plate.f.fr{padding:3px 4px 4px}.plate.f .st{padding-left:28px}.table{--w0:84px;--cy:268px;--ry:212px;height:596px;margin-inline:-6px;scroll-margin-top:6px}.felt{inset:36px 26px 60px;border-width:10px;border-radius:46%/40%}.fan .c{--w:27px;padding:2px 0 0 2px}.fan .back{--w:21px;margin-left:calc(var(--w)*-.68)}.fan.open{gap:1px;margin-bottom:4px;margin-inline:-9px}.fan.open .c{--w:24px;padding:0}.hold{gap:2px}.coin{--u:10.5px}#me>.coin{--u:13px;left:auto;right:0;bottom:26px}#pot .coin{--u:10px;right:calc(100% + 5px)}.who{font-size:13px;gap:3px}.ps{padding:1px 4px}.st{font-size:20px;gap:4px}.seat:not(#me) .st small{display:none}.last{font-size:12px;padding-inline:7px}#pot{font-size:18px}}
 #ord{margin-top:12px;font-size:14px}#ord p{margin:6px 0 0}#ord ol{display:flex;flex-wrap:wrap;gap:5px;list-style:none;margin:0;padding:0;align-items:center}#ord li{border:2px solid #7a2634;border-radius:8px;padding:2px 7px;font-weight:900;font-size:13px}#ord li.o{opacity:.4;text-decoration:line-through}#ord li.i{background:#fff;color:#22090f;border-color:#fff}#ord li.n{border-color:var(--yel);box-shadow:0 0 0 2px var(--yel)}#ord li:first-child{border:0;padding-left:0}
-#acts{max-width:500px;min-height:178px;margin:10px auto 0;scroll-margin-top:8px}@media(max-width:700px){#acts{min-height:178px}#acts .big button{font-size:17px}#acts #pf small{font-size:11px}}#play{overflow-anchor:none}@media(max-width:1039px){#play .in{padding-bottom:55vh}}
+#acts{max-width:500px;min-height:178px;margin:10px auto 0;scroll-margin-top:8px}@media(max-width:700px){#acts{min-height:178px}#acts .big button{font-size:17px}#acts #pf small{font-size:11px}}#play{overflow-anchor:none}#play .in{padding-bottom:55vh}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #acts .big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #acts button,.set button{background:#fff;color:#22090f;border-color:#fff}#acts button:hover,.set button:hover{background:#ffd9dd}#acts button.main{background:var(--yel);border-color:var(--yel)}
@@ -114,11 +113,11 @@ ul{margin:0;padding-left:1.2em}
 .lay{margin-bottom:16px}.lay>span{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
 .lay .c{--w:clamp(42px,8vw,58px)}
 .ch{display:grid;gap:10px;align-content:start}.ch button{background:#fff;color:#22090f;border-color:#fff;text-align:left;min-height:54px;font-size:17px}.ch button:hover:enabled{background:#ffd9dd}.ch button:disabled{opacity:1}.ch .good,.ch .good:disabled{background:var(--yel);border-color:var(--yel)}.ch .bad:disabled{background:#4b0c17;color:#fff;border-color:#4b0c17}.ch .off:disabled{opacity:.6}
-.ex{background:var(--bg);color:var(--ink);border-radius:16px;padding:16px}.ex .cs{margin:8px 0}
+.ex{background:var(--bg);color:var(--ink);border-radius:16px;padding:16px}.ex .cs{margin:8px 0}#card .dn{margin:4px 0 0;font-weight:700;font-size:15px}#coach .bk{margin:16px 0 0}#coach .bk .main{width:100%;min-height:54px;font-size:17px}@media(max-width:899px){#card .dn{display:none}}@media(min-width:900px){#card>.ex{grid-column:1/-1;width:100%;max-width:860px;margin:auto;padding:22px 26px}}
 .dots{display:flex;gap:5px;margin-bottom:14px}.dots i{flex:1;height:10px;border-radius:5px;background:var(--soft)}.dots .g{background:var(--yel)}.dots .b{background:var(--red)}.dots .n{background:var(--mute)}
 .num{font-family:"Dela Gothic One",sans-serif;font-size:44px;line-height:1.1}
 .stat{display:grid;grid-template-columns:9em minmax(0,1fr) 6.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}.stat .bar{height:18px;margin:0}.stat span:last-child{text-align:right}
-#cats h3,.fact h3{font-family:inherit;font-weight:900;font-size:15px;margin-top:14px}.fact h3{margin:0 0 6px}.ch .ex .main,.ch .ex .main:hover:enabled{background:var(--yel);border-color:var(--yel)}#cats .chips{margin:8px 0}#cats{margin-bottom:18px}
+#cats h3,.fact h3{font-family:inherit;font-weight:900;font-size:15px;margin-top:14px}.fact h3{margin:0 0 6px}.ex .main,.ex .main:hover:enabled{background:var(--yel);border-color:var(--yel)}#cats .chips{margin:8px 0}#cats{margin-bottom:18px}
 .sit{margin:0 0 16px;padding-left:1.2em}.sit b{color:var(--yel)}.tag{display:inline-block;background:#0004;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700;margin:0 6px 10px 0}
 .tag.new{background:var(--yel);color:#22090f}#card details{margin-top:4px}.ex ul{margin-bottom:12px}.ex .tip{margin:12px 0}.ex .fact{border-top:1px solid var(--line);padding-top:10px;margin-top:12px;font-size:15px}.ex .fact p{margin-bottom:.5em}
 .miss{border-top:1px solid var(--line);padding:12px 0}.miss p{margin:6px 0 0}
@@ -209,7 +208,7 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14p
  <div id="rm" role="region" aria-label="みんなで対戦" hidden></div>
  <div><div class="table" id="table"><div class="felt"></div><div id="snd"><button data-k="bgm">BGM</button><button data-k="se">効果音</button><button data-k="vo">声</button></div><button id="newt"></button><button id="vsb" hidden></button><div class="mid"><div id="pot"></div><div id="board"></div></div><div id="seats"></div></div>
   <div id="acts" aria-live="polite"></div><div id="ord"></div></div>
- <aside id="coach" aria-label="コーチと判定" aria-live="polite"></aside>
+ <aside id="coach" class="coach" aria-label="コーチと判定" aria-live="polite"></aside>
  <div class="row set"><label>人数 <select id="nsel"><option value="2">2人</option><option value="4">4人</option><option value="6">6人</option><option value="8">8人</option></select></label><label>敵の強さ <select id="lvsel"><option value="1">やさしい</option><option value="2">ふつう</option><option value="3">つよい</option></select></label><label>お題 <select id="thsel"></select></label><label><input type="checkbox" id="stp">1手ごとに止めて解説</label><label><input type="checkbox" id="cch">打つ前にヒント</label><label><input type="checkbox" id="fst">CPUを速く</label><span id="net"></span><label>BGMの曲 <select id="tunesel"><option value="0">ラウンジ</option><option value="1">ボサノバ</option><option value="2">ローファイ</option></select></label><label>声 <select id="vksel"><option value="0">やさしい声</option><option value="1">低い声</option><option value="2">元気な声</option><option value="3">色っぽい声</option></select></label><label>効果音 <select id="volsel"><option value="0">小</option><option value="1">中</option><option value="2">大</option></select></label><button id="zero">成績をリセット</button><a id="syl" href="#lab" hidden>端末をつなぐ</a><p id="thn" role="status" style="flex-basis:100%;margin:0;min-height:1.65em"></p></div>
 </div></div></section>
 
@@ -375,7 +374,7 @@ function loop(){
   if(S.wait||g.over||g.toAct===0)return;
   tm=setTimeout(()=>{const k=g.log.length;tick();if(g.log.length>k)cue();if(g.over)endCue();loop()},S.fast?220:g.P[0].folded?(g.pend?1100:950):g.pend?800:g.P.length>4?600:850);
 }
-const narrow=()=>innerWidth<1040,go2=(id)=>{if(narrow())$(id).scrollIntoView({block:'start'})};
+const narrow=()=>innerWidth<1040,go2=(id)=>{if(!narrow()&&id==='table'&&$('table').getBoundingClientRect().top>=0&&$('acts').getBoundingClientRect().bottom<=innerHeight)return;$(id).scrollIntoView({block:'start'})};
 function go(t){
   if(!hint||O&&NW.down)return;clearTimeout(tm);if(t==='fold')early=-1;const g=S.g,j=K.judge(g,hint,t,rto);j.best=j.better||K.label(hint,g.cur)+(hint.rec==='raise'&&t!=='raise'?' '+(g.st&&hint.L.half!==hint.L.hi?hint.L.half+'〜':'')+hint.L.hi:'');j.same=!j.better&&hint.rec===t;if(O){j.real=0;j.at=g.log.length;j.bd=g.board.slice();j.lv=g.P.map((_,i)=>i).filter(i=>i&&!g.P[i].folded)}else j.real=K.real(g);j.more=K.lesson(g,hint);{const tb=waits(g.P[0].hole,g.board);if(tb)j.more.tb=tb}j.ty=t;j.n=X.live(g).length-1;
   if(O)NW.send({t:'act',a:t,to:rto,no:g.no,k:g.log.length});else(S.undo=S.undo||[]).push({g:JSON.stringify(g),n:S.dec.length});X.act(g,t,rto);cue();j.a=g.P[0].last;S.dec.push(j);if(!S.undid){S.all++;if(j.v===2)S.good++;S.run=j.same?(S.run||0)+1:0}
@@ -451,7 +450,7 @@ function actsIn(){
   if(O&&!hint&&g.P[0].off){A.innerHTML='<div class="row"><p style="margin:0;flex:1">時間切れが続いたので、席をはずした扱いになっています。</p><button id="nh" class="main">席に戻る</button></div>';$('nh').onclick=()=>NW.send({t:'here'});return}
   if(g.over&&!S.wait){const last=!g.P[0].stack||alive()<2;A.innerHTML='<button class="main" id="nx" '+big+'>'+(last?'新しいテーブルで始める':'次の手を配る')+'</button>';$('nx').onclick=deal;return}
   const sk=!O&&g.P[0].folded&&!g.over?'<button id="sk">結果までとばす</button>':'',bind=()=>{if(sk)$('sk').onclick=skip};
-  if(S.wait){A.innerHTML='<button class="main" id="nx" '+big+'>解説を読んだら、続ける</button>'+(sk?'<div class="row">'+sk+'</div>':'');$('nx').onclick=next;bind();return}
+  if(S.wait){A.innerHTML='<button class="main" id="nx" '+big+'>解説を読んだら、続ける<small>解説は、この下にあります</small></button>'+(sk?'<div class="row">'+sk+'</div>':'');$('nx').onclick=next;bind();return}
   if(rev||g.toAct!==0||early>=0){const m=rev?(rev.deal?'カードを配っています。':ST[g.st]+'を開いています。'):g.pend==='end'?g.board.length?'1人を残して全員が降りました。残りの場も開いて、手札を見せ合います。':'1人を残して全員が降りました。':g.pend?(g.st===3?'ショーダウンです。':'次のカードを開きます。'):g.toAct===0?'あなたの番です。':g.P[g.toAct].name+'が考えています。';A.innerHTML=canEarly()?'<div class="big"><button id="pf" aria-pressed="'+(early>=0)+'">'+(early>=0?'予約中<small>押すと取り消し</small>':'先にフォールド<small>番が来たら降りる</small>')+'</button><p class="wt">'+m+'</p></div>':'<div class="row"><p style="margin:0;flex:1">'+m+'</p>'+sk+'</div>';bind();return}
   const L=HE?X.legal(g):hint.L,bet=g.cur?'レイズ':'ベット',th=HE?Math.max(L.min,Math.min(L.max,g.cur+Math.round((L.pot+L.call)/3))):0,B3=!HE?[['最小',L.min],['半分',L.half],['上限',L.max]]:g.st?[[g.cur||th===L.min?'最小':'1/3',g.cur?L.min:th],['半分',L.half],['ポット',L.hi]]:[['最小',L.min],['ふつう',L.std],['ポット',Math.max(L.min,Math.min(L.max,L.potTo))]];
   A.innerHTML='<div class="big"><button id="af" '+(L.call?'':'disabled')+'>フォールド<small>降りる</small></button><button id="ac">'+(L.call?'コール '+L.call:'チェック')+'<small>'+(L.call?'同じ額を出す':'賭けずに回す')+'</small></button><button id="ar" class="main" '+(L.canRaise?'':'disabled')+'></button></div>'+(L.canRaise?'<div class="row">'+B3.map((x,i)=>'<button id="b'+i+'">'+x[0]+' '+x[1]+'</button>').join('')+'</div><div class="row"><input type="range" id="rg" aria-label="賭ける額" min="'+L.min+'" max="'+L.max+'" value="'+rto+'">'+(HE?'<button id="b3">全部 '+L.max+'</button>':'')+'</div>':'');
@@ -470,7 +469,7 @@ function flow(){const g=S.g;return g.log.length?'<details><summary>この手の�
 function coach(bst){
   const g=S.g,C=$('coach'),me=g.P[0],r=g.result,D=S.dec,lastD=D[D.length-1];let h='';
   if(tipOn&&hint){const l=K.lesson(g,hint);C.innerHTML='<h2>ヒント</h2><p>答えは打った後に出ます。まず次の順に考えてみましょう。</p><ol class="ask">'+l.ask.map(x=>'<li>'+x+'</li>').join('')+'</ol><div class="lsn">'+secs(l.see)+'</div><p class="bk"><button id="hbk" class="main">選ぶ所に戻る</button></p>'+flow();$('hbk').onclick=()=>go2('table');return}
-  if(lastD&&(S.wait||O&&!r&&!hint)){C.innerHTML=card(lastD)+LIM+flow();return}
+  if(lastD&&(S.wait||O&&!r&&!hint)){C.innerHTML=card(lastD)+LIM+flow()+(S.wait?'<p class="bk"><button id="nx2" class="main">卓に戻って続ける</button></p>':'');if($('nx2'))$('nx2').onclick=()=>{next();go2('table')};return}
   if(r){
     const all=g.P.map((_,i)=>i).sort((a,b)=>r.hands[a]?r.hands[b].s-r.hands[a].s:r.won[b]-r.won[a]||a-b),w=r.won.findIndex(x=>x>0),t=all[0];
     h='<h2>'+(r.gain[0]>0?'勝ちました':!me.folded&&r.won[0]?'分け合いました':me.folded?'この手の結果':r.gain[0]<0?'負けました':'引き分けです')+'</h2>';
@@ -712,8 +711,8 @@ function paint(){
   const c=Q.cur,d=Q.done;if(d!=null&&typeof c.ex==='function')c.ex=c.ex();
   const got=D.SCN.filter(s=>S.d[s.id]?.r).length;
   $('qz').innerHTML=`<div class="dots" role="img" aria-label="${Q.r.length}問回答済み">${Array.from({length:Q.len},(_,i)=>`<i class="${i<Q.r.length?(Q.r[i]?'g':'b'):i===Q.r.length?'n':''}"></i>`).join('')}</div>
-  <div id="card"><div><h2>${c.q}</h2>${c.v}</div><div class="ch">${c.ch.map((t,i)=>`<button data-i="${i}" ${d!=null?'disabled':''} class="${d==null?'':i===c.a?'good':i===d?'bad':'off'}">${t}</button>`).join('')}
-  ${d!=null?`<div class="ex" role="status"><div class="exh"><p class="${d===c.a?'ok':'ng'}">${d===c.a?'正解':'おしい。正解は黄色です'}</p><button class="askb" data-ask="quiz">？ 質問する</button></div>${c.ex}<button class="main" id="qn" style="width:100%;text-align:center">${Q.r.length>=Q.len?'結果を見る':'次の問題'}</button></div>`:''}</div></div>
+  <div id="card"><div><h2>${c.q}</h2>${c.v}</div><div class="ch">${c.ch.map((t,i)=>`<button data-i="${i}" ${d!=null?'disabled':''} class="${d==null?'':i===c.a?'good':i===d?'bad':'off'}">${t}</button>`).join('')}${d!=null?'<p class="dn">↓ 解説は、この下にあります</p>':''}</div>
+  ${d!=null?`<div class="ex" role="status"><div class="exh"><p class="${d===c.a?'ok':'ng'}">${d===c.a?'正解':'おしい。正解は黄色です'}</p><button class="askb" data-ask="quiz">？ 質問する</button></div>${c.ex}<button class="main" id="qn" style="width:100%;text-align:center">${Q.r.length>=Q.len?'結果を見る':'次の問題'}</button></div>`:''}</div>
   <p style="margin-top:14px;color:var(--mute);font-size:15px">${JUDGE[Q.k]?`実戦問題 ${D.SCN.length}問中 ${got}問に正解済み　復習待ち ${weakIds().length}問　${D.NEW?`最新の追加 ${D.NEW.replace('-0','年').replace('-','年')}月 ${D.SCN.filter(s=>s.add===D.NEW).length}問`:''}`:`${CATS[Q.k][0]}　10問の最高記録 ${S.best}問`}</p>`;
   $('qz').querySelectorAll('.ch button[data-i]').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
   if(d!=null){$('qn').onclick=nextQ;$('qn').focus({preventScroll:true})}
@@ -738,7 +737,7 @@ function report(n){ // 判断クイズの結果
 }
 function nextQ(){
   askClose();
-  if(Q.r.length<Q.len){ask();if(innerWidth<900)$('qz').scrollIntoView({block:'start'});return}
+  if(Q.r.length<Q.len){ask();if(innerWidth<900||$('qz').getBoundingClientRect().top<0)$('qz').scrollIntoView({block:'start'});return}
   const n=Q.r.filter(Boolean).length;if(JUDGE[Q.k]){Q.cur=null;scrollTo(0,0);return report(n)}
   const up=n>S.best;S.best=Math.max(S.best,n);save();Q.cur=null;
   $('qz').innerHTML=`<p class="num">10問中 ${n}問 正解</p><p>${up?'最高記録です。':n>=8?'かなり身についています。「実戦問題」で判断も試してみましょう。':n>=5?'あと一歩。苦手な種類を選んで続けて解くと伸びます。':'「学ぶ」で決まりを確かめてから、もう一度挑戦しましょう。'}</p><div style="margin:22px 0"><h3>種類ごとの正解率（これまで全部）</h3>${BASE.map(k=>stat(CATS[k][0],...(S.q[k]||[0,0]))).join('')}</div><button class="main" id="qa">もう10問</button>`;
