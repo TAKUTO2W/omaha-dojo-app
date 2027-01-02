@@ -28,7 +28,7 @@ const WHICH = ((X, H4) => {
     ['kk', 'KK・QQのペア ＋ 近い2枚', 'Ks Kh Jd 9c', 'ペアが外れても、ストレートの道が残ります。'],
     ['near', '近い数字3枚以上で、同じマークが2組', 'Jh Th 9s 6s', '上が8以上の時です。フラッシュとストレートの両方を狙えます。'],
     ['ads', 'Aと同じマーク入りで、2組そろう', 'As 9s 8h 7h', '片方は、いちばん上のフラッシュになれます。'],
-    ['ahi', 'Aと同じマーク ＋ 10以上が2枚', 'As Kh Jd 6s', '上の役を作りやすい手です。前の席では、もう1枚も働く時だけ。'],
+    ['ahi', 'Aと同じマーク ＋ 10以上が2枚', 'As Kh Jd 6s', '上の役を作りやすい手です。前の席で参加できるのは、半分くらいです。'],
     ['kko', 'KK・QQのペア ＋ 離れた2枚', 'Kh Kd 9h 4s', 'ペアだけが頼りです。同じマークが2組そろえば、どの席でも参加できます。'],
     ['an', 'Aと同じマーク ＋ 近い3枚', 'As 8h 7s 6d', 'フラッシュとストレートの両方があります。'],
     ['mid', 'JJ〜88のペア ＋ 近い2枚', '9s 9h 8d 7s', '3枚目の9か、ストレートを待つ手です。'],
@@ -66,14 +66,50 @@ const WHICH = ((X, H4) => {
   }
   const level = (k, c) => { const t = H4.by[c].t, i = SCN[k].lim.findIndex(l => t <= l); return i < 0 ? 0 : 3 - i; }; // 3=3つの席全部 … 0=降りる
 
+  /* ---------- 練習（クイズの「席と手札」） ---------- */
+  const ORD = ['UTG', 'HJ', 'CO', 'BTN', 'SB', 'BB'], RAISE = HE ? 5 : 7;
+  const WHY = { UTG: '後ろに5人も残っています。もっと強い手を持つ人がいやすいので、いちばんきびしく選びます。', CO: '後ろに残るのは3人だけ。最後に動ける見込みも高いので、少し広げられます。', BTN: 'フロップから先は、必ず最後に動けます。相手の動きを見てから決められるので、いちばん広く参加できます。', BB: 'もう2を出しているので、少ない額で続けられます。その分だけ広げられますが、フロップから先は早い順番です。' };
+  const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // 一覧の決まりどおりに答えが出る手だけを出す。境目ぎりぎりの手は、どちらでも差がないので出さない
+  function fits(h, k, i, yes) { if (HE) return true; const w = word(share(count, k)[count(h)][i]), r = row(h); if (!r) return false; const v = word(share(row, k)[r][i]); return yes ? w > 0 && v > 0 : w < 2 && v < 2; }
+  function deal(k, i, yes) {
+    const lim = SCN[k].lim[i], gap = HE ? .008 : .025, L = H4.list().filter(x => yes ? x.t <= lim - gap : x.t > lim + gap && x.t < lim + .4);
+    for (let n = 0; n < 4000; n++) { const x = L[Math.random() * L.length | 0]; if (Math.random() > x.n / (HE ? 12 : 24) || !fits(x.h, k, i, yes)) continue; const s = shuf([0, 1, 2, 3]); return { h: x.h.map(c => (c & ~3) + s[c & 3]).sort((a, b) => b - a), t: x.t }; }
+  }
+  function spot(k = Math.random() < .6 ? 0 : 1, i = Math.random() * 3 | 0, yes = Math.random() < .5) {
+    const me = SCN[k].s[i][1], m = ORD.indexOf(me), seat = n => { const a = ORD.indexOf(n), b = n === 'SB' ? 1 : n === 'BB' ? 2 : 0, done = a < m; return { n, btn: n === 'BTN', act: k && n === 'HJ' ? 'raise' : done ? 'fold' : b ? 'blind' : 'wait', amt: k && n === 'HJ' ? RAISE : b }; };
+    return { k, i, yes, me, ...deal(k, i, yes), view: { notes: ['6人', '参加料は1と2', k ? `HJが${RAISE}に上げた` : 'まだ誰も上げていない'], seats: [1, 2, 3, 4, 5].map(d => seat(ORD[(m + d) % 6])), me: { pos: `${me}（${SCN[k].s[i][0]}）`, btn: me === 'BTN', amt: me === 'BB' ? 2 : 0 }, pot: 3 + (k ? RAISE : 0) } };
+  }
+  function lineOf(h) { const [a, b] = rk(h), s = (h[0] & 3) === (h[1] & 3); return LINES.find(l => a === b ? l[1] === 'p' : l[1] === 'c' ? s && a < 9 && a - b === 1 : l[2] === a && l[1] === (s ? 's' : 'o')); }
+  function hint(a, yes) { // 「手による」時の、良い方・弱い方の理由
+    const near = near3(a.u, 3), y = [a.as && 'いちばん上のフラッシュを作れる', a.ds && 'フラッシュの道が2本ある', near && 'ストレートの待ちを作りやすい', a.ps[0] >= 6 && '8以上のペアがある', a.r[1] >= 8 && '10以上が2枚以上ある', a.r[1] >= 6 && '8以上が2枚以上ある'].filter(Boolean).slice(0, 2);
+    if (yes) return y.length ? `理由は、${y.map(x => x + 'こと').join('と、')}です。` : '';
+    if (near && !a.u.some((x, i) => a.u[i + 2] != null && x - a.u[i + 2] <= 3 && x > 6)) return '近い3枚が小さい数字なので、ストレートができても、もっと上のストレートに負けやすいからです。';
+    if (a.as) return 'Aのフラッシュ以外に、強い役になる道が少ないからです。'; if (a.ds) return '同じマークは2組ありますが、どちらもAがないので、フラッシュができても上のフラッシュに負けることがあります。'; return '1枚か2枚が、ほかのカードと助け合っていないからです。';
+  }
+  function explain(q) {
+    const { k, i, h, t, yes } = q, s = SCN[k].s, nth = x => Math.max(1, Math.round(x * 100)), lim = SCN[k].lim, no = Math.min(100, yes ? Math.min(nth(t), nth(lim[i])) : Math.max(nth(t), nth(lim[i]) + 1)); let o = '';
+    if (HE) {
+      const l = lineOf(h), w = l && kick(l, lim[i]);
+      o = l ? `<li><b>${l[0]}</b>は、この席では${w === '全部' ? '<b>全部参加</b>できます。' : w ? `${l[1] === 's' || l[1] === 'o' ? 'もう1枚が' : ''}<b>${w}</b>${/だけ$/.test(w) ? '参加します。' : 'なら参加します。'}この手は${l[1] === 'p' ? nm(h[0] >> 2).repeat(2) : l[1] === 'c' ? nm(rk(h)[0]) + '-' + nm(rk(h)[1]) : nm(rk(h)[1])}なので、${yes ? '入っています。' : '届きません。'}` : '<b>どれも降ります</b>。'}</li>` : '<li>ペアでも、絵札入りでも、隣どうしの同じマークでもない形です。強い役になる道が少なく、だいたい降ります。</li>';
+    } else {
+      const a = look(h), c = count(h), g = GOOD.map(x => x[3](a)), n = g.filter(Boolean).length, r = ROWS.find(x => x[0] === row(h)), w = word(share(count, k)[c][i]);
+      o = c === 'AA' ? '<li><b>AAのペア</b>なので、数えずに参加します。</li>' : c === 'x' ? `<li><b>${a.mx > 2 ? '同じ数字が3枚以上' : '77以下のペア'}</b>なので、数えずに降ります。</li>` : `<li>良い点を数えると<b>${n ? n + 'つ' : '1つもありません'}</b>${n ? 'です' : ''}。<ul class="wk">${GOOD.map((x, z) => `<li class="${g[z] ? 'y' : ''}">${g[z] ? '○' : '×'} ${x[0]}</li>`).join('')}</ul></li><li>${n ? n + 'つの' : '1つもない'}時、この席では${w === 2 ? '<b>参加</b>が基本です。' : w ? `<b>手によります</b>。この手は${yes ? '良い方なので、参加できます。' : '弱い方なので、降ります。'}${hint(a, yes)}` : '<b>降りる</b>のが基本です。'}</li>`;
+      o += `<li>手札の種類：<b>${r[1]}</b>${{ mid: '。3枚目の同じ数字か、ストレートを待つ手です。', hi3: '。1枚が働かず、3枚で戦う形です。', mid0: '。3枚目の同じ数字が出ないと、戦えません。', low: '。3枚目が出ても、もっと大きい3枚に負けやすい手です。' }[r[0]] || '。' + r[3]}</li>`;
+    }
+    o += `<li><b>${s[i][0]}（${q.me}）</b>：${WHY[q.me]}</li>${k ? '<li>誰かが上げた後は、その人が強い手を持っています。まだ誰も上げていない時より、きびしく選びます。</li>' : ''}`;
+    return `<p class="tip">答え：<b>${yes ? k ? '参加する' : '参加する（自分から上げる）' : '降りる'}</b></p><ul>${o}</ul><div class="fact"><h3>同じ手札でも、席が変わると</h3><div class="w3">${s.map((x, z) => `<span class="wp ${t <= lim[z] ? 'w2' : 'w0'} ${z === i ? 'on' : ''}"><small>${x[0]} ${x[1]}</small><b>${t <= lim[z] ? '参加' : '降りる'}</b></span>`).join('')}</div><p>この手札は、強い順に100手中およそ<b>${no}番目</b>。この席で参加してよいのは、<b>${nth(lim[i])}番目まで</b>です。</p></div>`;
+  }
+  const quiz = pic => () => { const q = spot(); return { q: 'この席で、この手札。参加しますか？', v: pic({ view: q.view, st: 0 }, q.h, []), ch: [q.k ? '参加する<br><small>コールか、上げ返す</small>' : '参加する<br><small>自分から上げる</small>', '降りる<br><small>フォールド</small>'], a: q.yes ? 0 : 1, ex: explain(q) }; };
+
   /* ---------- 画面 ---------- */
-  function mount(box, $, cs) {
+  function mount(box, $, cs, go) { // go=「席と手札」の問題を始める
     let k = 0, pick = HE ? 'A9o' : '';
     const toc = box.querySelector('.toc a'), T = document.createElement('a'); T.href = '#which'; T.textContent = '参加する手の一覧'; toc.after(T);
     const E = document.createElement('section'); E.className = 'les'; E.id = 'which'; box.querySelector('#road').after(E);
     const W = ['降りる', '手による', '参加'], pill = p => `<span class="wp w${word(p)}"><b>${W[word(p)]}</b><small>${Math.round(p * 100)}%</small></span>`, head = (a, s) => `<div class="wr wh" aria-hidden="true"><span>${a}</span>${s.map(x => `<span><b>${x[0]}</b><small>${x[1]}</small></span>`).join('')}</div>`;
-    const top = () => `<h2>参加する手・降りる手の一覧</h2><div class="chips" id="whk">${SCN.map((x, i) => `<button data-k="${i}" aria-pressed="${i === k}">${x.n}</button>`).join('')}</div>`;
-    const foot = `<p class="note">6人で遊ぶ時の目安です。境目は、遊んでいる時の判定と同じものを使っています。プロの正解の表ではないので、境目に近い手はどちらでも大きな差はありません。</p><div class="row"><a class="wb main" href="#play">遊ぶに戻る</a><a class="wb" href="#lab-train">この判断を練習する</a><a class="wb" href="#lab-range">席ごとにくわしく見る</a></div>`;
+    const top = () => `<h2>参加する手・降りる手の一覧</h2><p>どの席で、どんな手札なら参加するかの表です。<b>問題を解きながら覚える</b>こともできます。</p><div class="row" style="margin:0 0 16px"><button class="main wgo">問題を解いて覚える</button></div><div class="chips" id="whk">${SCN.map((x, i) => `<button data-k="${i}" aria-pressed="${i === k}">${x.n}</button>`).join('')}</div>`;
+    const foot = `<p class="note">6人で遊ぶ時の目安です。境目は、遊んでいる時の判定と同じものを使っています。プロの正解の表ではないので、境目に近い手はどちらでも大きな差はありません。</p><div class="row"><a class="wb main" href="#play">遊ぶに戻る</a><button class="wb wgo">問題を解いて覚える</button><a class="wb" href="#lab-range">席ごとにくわしく見る</a></div>`;
     function plo() {
       const s = SCN[k].s, C = share(count, k), R = share(row, k), line = (t, p, q) => `<div class="wr"><div><b>${t}</b>${q ? `<p>${q}</p>` : ''}</div>${[0, 1, 2].map(i => pill(p[i])).join('')}</div>`;
       E.innerHTML = `<div class="in">${top()}<h3>まず、良い点を数える</h3><p>どの席でも使える、いちばん簡単な選び方です。下の4つのうち、<b>いくつ当てはまるか</b>を数えます。</p>
@@ -94,9 +130,9 @@ const WHICH = ((X, H4) => {
       const say = () => $('whs').innerHTML = `<b>${jp(pick)}</b>　→　${LV()[level(k, pick)]}`; say();
       E.querySelectorAll('.whg button').forEach(b => b.onclick = () => { pick = b.dataset.c; E.querySelectorAll('.whg button').forEach(y => y.setAttribute('aria-pressed', y === b)); say(); });
     }
-    function draw() { (HE ? nlh : plo)(); E.querySelectorAll('#whk button').forEach(b => b.onclick = () => { k = +b.dataset.k; draw(); $('whk').querySelector('[aria-pressed=true]').focus({ preventScroll: true }); }); }
+    function draw() { (HE ? nlh : plo)(); E.querySelectorAll('.wgo').forEach(b => b.onclick = go); E.querySelectorAll('#whk button').forEach(b => b.onclick = () => { k = +b.dataset.k; draw(); $('whk').querySelector('[aria-pressed=true]').focus({ preventScroll: true }); }); }
     draw();
   }
-  return { mount, count, row, share, word, kick, level, SCN, GOOD, ROWS, LINES };
+  return { mount, quiz, spot, explain, count, row, share, word, kick, level, SCN, GOOD, ROWS, LINES };
 })(PLO, HAND4);
 if (typeof module !== 'undefined') module.exports = WHICH;

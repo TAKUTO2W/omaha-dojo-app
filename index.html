@@ -177,7 +177,7 @@ ul{margin:0;padding-left:1.2em}
 /* 参加する手の一覧 */
 .wr{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,92px);gap:4px 8px;align-items:center;border-top:1px solid var(--line);padding:9px 0;max-width:860px}.wr>div>.cs{margin-right:10px}.wr b{font-size:16px}.wr p{margin:2px 0 0;font-size:14px;line-height:1.5}.wh{border:0;padding-bottom:4px;margin-top:14px;font-size:13px;font-weight:700;color:var(--mute)}.wh>span+span{text-align:center;line-height:1.3}.wh b{display:block;font-size:14px;color:var(--ink)}
 .wp{display:grid;place-content:center;justify-items:center;min-height:44px;border-radius:8px;line-height:1.2;text-align:center;padding:3px 2px}.wr .wp b{font-size:15px}.wp small{font-size:12px;font-weight:700}.w2,.w11{background:#08713a;color:#fff}.w1,.w12{background:#ffd23c;color:#22090f}.w13{background:#f3a25c;color:#22090f}.w0{background:#e4e4e8;color:#4a4a52}
-.wg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px 24px;max-width:860px}.wg b{display:block}.wg .cs .cs{margin:0 0 4px}.wg p{margin:0;font-size:14px}.whg .w11{color:#fff}.whg .w12,.whg .w13{color:#22090f}.whg .w0{color:#4a4a52}#whs{font-size:17px;margin:12px 0 4px}.wb{display:grid;place-items:center;min-height:48px;padding:0 16px;border:2px solid var(--ink);border-radius:10px;font-weight:700;text-decoration:none;color:inherit}.wb.main{color:#22090f;border-color:var(--yel)}#which .row{margin-top:16px}#which{background:var(--bg)}#which .wh{position:sticky;top:0;z-index:2;background:var(--bg);padding-top:8px}#coach .wl{color:inherit;font-weight:700}
+.wg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px 24px;max-width:860px}.wg b{display:block}.wg .cs .cs{margin:0 0 4px}.wg p{margin:0;font-size:14px}.whg .w11{color:#fff}.whg .w12,.whg .w13{color:#22090f}.whg .w0{color:#4a4a52}#whs{font-size:17px;margin:12px 0 4px}.wb{display:grid;place-items:center;min-height:48px;padding:0 16px;border:2px solid var(--ink);border-radius:10px;font-weight:700;text-decoration:none;color:inherit}.wb.main{color:#22090f;border-color:var(--yel)}#which .row{margin-top:16px}#which{background:var(--bg)}#which .wh{position:sticky;top:0;z-index:2;background:var(--bg);padding-top:8px}.ex .wk{list-style:none;padding:0;margin:4px 0 6px}.ex .wk li{color:var(--mute)}.ex .wk .y{color:var(--ok);font-weight:700}.w3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:420px;margin:6px 0 10px}.w3 .on{outline:3px solid var(--ink);outline-offset:1px}#coach .wl{color:inherit;font-weight:700}
 @media(max-width:600px){.wr{grid-template-columns:repeat(3,minmax(0,1fr))}.wr>div,.wh>span:first-child{grid-column:1/-1}.wr .wp{min-height:38px}}
 /* 待ちの表 */
 .wtb{margin:12px 0}.wtb h3{font-family:inherit;font-weight:900;font-size:16px;margin:0 0 4px}.wtb table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45}.wtb th,.wtb td{border-top:1px solid var(--line);padding:7px 8px 7px 0;text-align:left;vertical-align:top}.wtb thead th{border:0;font-size:12px;color:var(--mute);padding-bottom:2px}.wtb tbody th{font-size:17px;font-weight:900;min-width:4.2em}.wtb tbody th small{display:block;font-size:12px;font-weight:700;color:var(--mute)}.wtb td b{white-space:nowrap}.wtb p{font-size:14px!important;margin:6px 0 0!important}
@@ -549,7 +549,7 @@ const WORDS=HE?N2.WORDS:[['SPR（残りの深さ）','残りチップがポッ�
 const dealN=n=>{const d=X.rest([]);X.draw(d,n);return d.slice(0,n)},srt=a=>a.slice().sort((a,b)=>b-a);
 // 状況の絵。D.view が文から読み取った席・額・順番を、小さい円卓に並べる（下=あなた、左から時計回り）
 function pic(s,h,b){
-  const v=D.view(s),six=!s.st,chip=x=>x?`<span class="amt">${coins(Math.max(1,Math.round(six?x*2:x)),'bet')}${x}</span>`:'',N={fold:'降りた',check:'チェック',call:'コール',bet:'ベット',raise:'レイズ',blind:'これから',wait:six?'これから':'まだ'},db='<span class="db" title="ボタン（最後に動ける席）">D</span>';
+  const v=s.view||D.view(s),six=!s.st,chip=x=>x?`<span class="amt">${coins(Math.max(1,Math.round(six?x*2:x)),'bet')}${x}</span>`:'',N={fold:'降りた',check:'チェック',call:'コール',bet:'ベット',raise:'レイズ',blind:'これから',wait:six?'これから':'まだ'},db='<span class="db" title="ボタン（最後に動ける席）">D</span>';
   const st=p=>`<div class="pn ${p.act==='fold'?'fold':''}"><span class="hd2">${p.n}${p.btn?db:''}</span><span class="bk">${'<i></i>'.repeat(X.HN)}</span><span class="do ${{raise:'raise',bet:'hot',call:'',check:''}[p.act]??'none'}">${p.no?`<u>${p.no}</u>`:''}${N[p.act]}${p.all?'（全額）':''}</span>${p.act==='fold'&&!p.amt?'':chip(p.amt)}</div>`;
   const u=six?v.seats.slice(1,4):v.seats,c=`<div class="ctr"><span class="pt0">${coins(Math.round(six?v.pot*2:v.pot),'bet')}<span>ポット ${v.pot}</span></span>${b.length?lay('場',cs(b)):''}</div>`,m=v.me;
   return`<ul class="pnn">${v.notes.map(x=>`<li>${x}</li>`).join('')}</ul><div class="pt ${six?'ptx':''}"><div class="up">${u.map(st).join('')}</div><div class="md">${six?st(v.seats[0])+c+st(v.seats[4]):c}</div><div class="hero">${lay('あなたの手札',cs(h))}<div class="hd2"><span class="turnp">${m.no?'もう一度、':''}あなたの番</span>${m.pos?`<span>席：${m.pos}</span>`:''}${m.btn?`<span>${db} 最後に動ける</span>`:''}${m.amt?`<span class="pn" style="display:flex"><span class="do ${m.no?'hot':''}">${m.no?`<u>${m.no}</u>${N[m.act]}`:'出している額'}</span>${chip(m.amt)}</span>`:''}</div></div></div>`}
@@ -654,6 +654,7 @@ function nutCount(){ // 待ちの枚数のうち、最強になる枚数
 function drawHE(goal){let h,b,o;for(let i=0;i<20000;i++){const d=dealN(5);h=srt(d.slice(0,2));b=srt(d.slice(2));if(X.cat(X.score(h,b)))continue;const fl=[0,1,2,3].some(s=>d.filter(c=>(c&3)===s).length===4&&h.some(c=>(c&3)===s));if(fl!==goal>8)continue;const x=X.bigOuts(h,b);if(x.length<4)continue;o={h,b,o:x};if(x.length===goal)break}return o}
 function outsHE(){const{h,b,o}=drawHE(pickOf([4,4,8,8,9,9,12,15])),n=o.length,ch=[...new Set([n,...[4,6,8,9,12,13,15].sort((x,y)=>Math.abs(x-n)-Math.abs(y-n))])].slice(0,4).sort((a,b)=>a-b);
   return{q:'次の1枚で、ストレートかフラッシュになるカードは何枚？',v:lay('場（フロップ）',cs(b))+lay('あなたの手札',cs(h)),ch:ch.map(x=>x+'枚'),a:ch.indexOf(n),ex:`<p><b>${n}枚</b>です。残り2回のどちらかで完成する見込みは約${pct(two2(n))}。ざっくりなら「枚数×4」で約${n*4}%です。</p>${outTable(D.rows(h,b))||outs(o)}`}}
+CATS.seat=['席と手札',WHICH.quiz(pic)];
 const JUDGE={scene:['実戦問題',scene],review:['間違えた問題',scene],endless:['無限の判断',endless]},BASE=Object.keys(CATS);
 // 海外のサイトと動画から（数字は pro.js）
 const pBar=(e,n)=>`<div class="cap"><span>勝率 約${e}%</span><span>必要な勝率 ${n}%</span></div><div class="bar"><i style="width:${e}%"></i><u style="left:${n}%"></u></div>`;
@@ -674,7 +675,7 @@ function qFace(){let a,b;do{a=pickOf(PRO.BET);b=pickOf(PRO.BET)}while(Math.abs(a
   if(HE)return{q:'先に上げた人に有利なのは、どっちの場？',v:'<p>最初に動く席の人が上げて、大ブラインドの1人がコールしました。2人の手札の範囲どうしを比べます。</p>',ch:[a,b].map(x=>cs(pr(x[0]),'sm')),a:a[1]>b[1]?0:1,ex:[a,b].map(x=>`<p>${cs(pr(x[0]),'xs')} 先に上げた人の勝率 <b>${x[1]}%</b><br>${f(x).name}。${f(x).why}</p>`).join('')+'<p class="tip">大きいカードの場は、先に上げた人のもの。小さくつながった場は、ほぼ五分になります。</p><p class="note">この道場の計算です。</p>'};
   return{q:'よく賭けるのは、どっちの場？',v:'<p>最初の4枚で上げたのはあなた（ボタン）。大ブラインドの1人だけがコールし、フロップはチェックで回ってきました。</p>',ch:[a,b].map(x=>cs(pr(x[0]),'sm')),a:a[1]>b[1]?0:1,
     ex:[a,b].map(x=>`<p>${cs(pr(x[0]),'xs')} <b>${x[1]}%</b>の手で賭ける<br>${f(x).name}。${f(x).why}</p>`).join('')+'<p class="note">割合は SolvePoker が公開している計算（6人・残りは大ブラインド100個分）。</p>'}}
-CATS.nutcount=['最強の枚数',nutCount];BASE.push('nutcount');Object.assign(CATS,{depth:['残りの深さ',qDepth],hold:['持っている割合',qHold],many:['人数と強さ',qMany],face:['場の顔',qFace]});BASE.push('depth','hold','many','face');Object.assign(CATS,JUDGE);
+CATS.nutcount=['最強の枚数',nutCount];BASE.push('nutcount');Object.assign(CATS,{depth:['残りの深さ',qDepth],hold:['持っている割合',qHold],many:['人数と強さ',qMany],face:['場の顔',qFace]});BASE.push('depth','hold','many','face');Object.assign(CATS,JUDGE);BASE.splice(BASE.indexOf('seat'),1);BASE.unshift('seat');
 let deck=[];
 const say=t=>`<p>${t}</p>`,IDEAS=HE?N2.IDEAS(lay,cs,pr,say):[
  ['オマハで使う手札は何枚？',say('役を作るときの決まりです。'),['ちょうど2枚','0〜2枚','好きな枚数','4枚すべて'],'必ず2枚、場から必ず3枚です。場の5枚だけで役を作ることもできません。'],
@@ -834,7 +835,7 @@ function games(){
   if(!HE)return;document.title=$('ttl').textContent='ホールデム道場';document.body.classList.add('he');
   $('lead').innerHTML='手札2枚と場の5枚、<b>7枚から好きな5枚</b>。賭ける額に<b>上限なし</b>。';$('v-learn').innerHTML=N2.LEARN}
 function boot(d){
-  games();WHICH.mount($('v-learn'),$,cs);
+  games();WHICH.mount($('v-learn'),$,cs,()=>{S.cat='seat';save();location.hash='quiz';round();scrollTo(0,0)});
   history.scrollRestoration='manual';
   let o=d&&d.g?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(o&&typeof o==='object')S={...S,...o};if(!GAP[S.n]||S.n===4&&!S.n6)S.n=6;S.n6=1; /* 前の初期値の4人は、1回だけ6人に変える */if(!(S.cat==='mix'||CATS[S.cat])||o&&!o.d)S.cat='scene';S.d=S.d||{};S.rec=S.rec||[];
