@@ -186,7 +186,9 @@ ul{margin:0;padding-left:1.2em}
 #ask{position:fixed;z-index:95;left:16px;bottom:16px;width:min(420px,calc(100vw - 32px));max-height:80vh;overflow:auto;background:var(--bg);color:var(--ink);border:3px solid var(--yel);border-radius:18px;padding:14px 16px 16px;box-shadow:0 12px 40px #000a}#ask h2{font-size:20px}#ask p{font-size:14px;margin:6px 0}#ask .hd{display:flex;justify-content:space-between;align-items:center}#ask .hd button{border:0;font-size:22px;padding:0 10px}
 #askq{display:block;width:100%;min-height:84px;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:10px;padding:8px 10px;resize:vertical}#ask .chips{margin:8px 0 10px}#ask .chips button{min-height:38px;font-size:14px;padding:4px 10px}#ask .go{display:grid;gap:8px}#ask .go a{display:grid;place-items:center;min-height:50px;border-radius:10px;font-weight:900;font-size:17px;text-decoration:none}#ask .go .sub{display:flex;gap:8px}#ask .go .sub>*{flex:1;min-height:44px;font-size:14px;font-weight:700;border:2px solid var(--ink);border-radius:10px;color:inherit;background:var(--bg);padding:0 6px}
 .asking :is(.ex,.j,.res) :is(li,p){cursor:pointer}.asking :is(.ex,.j,.res) :is(li,p):hover{background:#fff3c4;color:#22090f}.asking .askon{background:#fff3c4;color:#22090f;outline:2px solid var(--yel)}
-@media(max-width:700px){#ask{left:0;right:0;bottom:0;width:auto;max-height:62vh;border-radius:18px 18px 0 0;padding-bottom:max(14px,env(safe-area-inset-bottom))}#ask .tapn{display:none}.askpad main{padding-bottom:62vh}}
+#askl{display:grid;gap:10px;margin:8px 0 10px;max-height:min(44vh,420px);overflow:auto;overscroll-behavior:contain}#askl:empty{display:none}#askl .q,#askl .a{border-radius:14px;padding:9px 13px;font-size:16px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}#askl .q{justify-self:end;max-width:88%;background:var(--yel);color:#22090f;font-weight:700;border-bottom-right-radius:4px}#askl .a{justify-self:start;max-width:96%;border:1.5px solid var(--line);border-bottom-left-radius:4px}#askl .a.er{border-color:var(--red)}#askl .a.wt{color:var(--mute)}
+#ask.aion{width:min(480px,calc(100vw - 32px));max-height:86vh}#ask.aion #askq{min-height:58px}#ask.aion .go>.main{min-height:50px;border-radius:10px;font-weight:900;font-size:17px}#ask.aion #askg{min-height:44px;font-size:14px;font-weight:700;background:var(--bg);color:inherit;border:2px solid var(--ink)}@media(min-width:701px){#ask.free{left:auto;right:16px;width:min(420px,calc(100vw - 32px))}}#aska:disabled{opacity:.5}#askn{min-height:44px;padding:0 16px;border-radius:10px;font-weight:900;border:2px solid var(--ink);background:var(--bg);color:inherit;white-space:nowrap}
+@media(max-width:700px){#ask.aion{width:auto;max-height:76vh}#ask{left:0;right:0;bottom:0;width:auto;max-height:62vh;border-radius:18px 18px 0 0;padding-bottom:max(14px,env(safe-area-inset-bottom))}#ask .tapn{display:none}.askpad main{padding-bottom:62vh}}
 .feltbox .row>button:not(.main){color:#22090f;background:#fff;border-color:#fff}.feltbox .pk3 button{color:#22090f;background:#fff;border-color:#fff}.feltbox .pk3 [aria-pressed=true]{background:var(--yel);border-color:var(--yel)}.pk3{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.pk3 [aria-pressed=true]{background:var(--yel);color:#22090f;border-color:var(--yel)}.srcs{padding-left:1.2em}.srcs li{margin-bottom:8px;font-size:15px}.srcs a,.les p a{color:inherit;font-weight:700}
 /* みんなで対戦 */
 #vsb{position:absolute;top:-6px;right:66px;z-index:30;min-width:74px;min-height:44px;padding:2px 6px;font-size:12px;line-height:1.25;background:var(--yel);color:#22090f;border-color:var(--yel)}#vsb small{display:block;font-size:12px;letter-spacing:.02em}@media(min-width:350px) and (max-width:700px){#vsb{right:auto;left:0}}
@@ -197,7 +199,7 @@ ul{margin:0;padding-left:1.2em}
 #rm.sheet{position:fixed;z-index:94;left:16px;bottom:16px;width:min(420px,calc(100vw - 32px));max-height:80vh;overflow:auto;border:3px solid var(--yel);box-shadow:0 12px 40px #000a}@media(max-width:700px){#rm.sheet{left:0;right:0;bottom:0;width:auto;max-width:none;max-height:70vh;border-radius:18px 18px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}}
 .hum{display:grid;place-items:center;background:var(--hc);color:#fff;font:900 20px/1 "Zen Kaku Gothic New",sans-serif;border:2px solid #fff}.hand .hum{display:inline-grid;font-size:13px}.seat.off .plate{opacity:.55}.cdt{position:absolute;right:-7px;top:-13px;min-width:28px;padding:2px 5px;border-radius:99px;background:#fff;color:#22090f;font:900 14px/1.3 "Zen Kaku Gothic New",sans-serif;text-align:center;z-index:2}.cdt.hur{background:var(--yel)}#acts .big small .cd{display:inline}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px 28px;margin:0}dt{font-weight:900}dd{margin:0;font-size:15px}
-@media(max-width:600px){header .in{column-gap:12px}#gm button{padding:2px 9px;font-size:14px;min-height:38px}header h1{font-size:21px}nav{width:100%}nav a{flex:1;padding:0 6px}header p{flex-basis:100%;order:3}.stat{grid-template-columns:7em minmax(0,1fr) 5.6em}}
+@media(max-width:600px){header .in{column-gap:12px}#gm button{padding:2px 9px;font-size:14px;min-height:38px}header h1{font-size:21px}nav{width:100%}nav a{flex:1;padding:0 6px}#askn{padding:0 9px;font-size:15px}header p{flex-basis:100%;order:3}.stat{grid-template-columns:7em minmax(0,1fr) 5.6em}}
 @media(prefers-reduced-motion:no-preference){.c{transition:transform .15s}}
 </style><meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -206,7 +208,7 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14p
 <style>button,a,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}</style>
 </head><body>
 <header><div class="in"><h1 id="ttl">オマハ道場</h1><div id="gm" role="group" aria-label="ゲームの種類"><button data-g="plo">オマハ</button><button data-g="nlh">ホールデム</button></div><p id="lead">手札4枚から<b>必ず2枚</b>、場から<b>必ず3枚</b>。これがポットリミットオマハ（PLO）です。</p>
-<nav aria-label="メニュー"><a href="#play">遊ぶ</a><a href="#quiz">クイズ</a><a href="#lab">分析</a><a href="#learn">学ぶ</a></nav></div></header>
+<nav aria-label="メニュー"><a href="#play">遊ぶ</a><a href="#quiz">クイズ</a><a href="#lab">分析</a><a href="#learn">学ぶ</a><button id="askn" aria-label="AIに質問する" hidden>？ 質問</button></nav></div></header>
 
 <main>
 <section id="v-play"><div id="play"><div class="in">
@@ -282,8 +284,8 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14p
 <section class="les" id="src"><div class="in"><h2>参考にした動画と記事</h2><p>内容を読み比べて、共通していた考え方を自分たちの言葉でまとめました。勝率と割合は、断りのある所をのぞき、この道場で計算し直した数字です。</p><ul class="srcs" id="srl"></ul></div></section>
 </section>
 </main>
-<div id="ask" role="dialog" aria-label="質問する" hidden><div class="hd"><h2>質問する</h2><button id="askx" aria-label="閉じる">×</button></div><p>分からない行を押すと、下に入ります。自分で書いても大丈夫です。</p><textarea id="askq" maxlength="140" aria-label="聞きたいこと" placeholder="例：最強のストレートって何？"></textarea><div class="chips" id="askc"></div><div class="go"><a class="main" id="askg" rel="noopener">Claudeで聞く</a><div class="sub"><a id="askw" target="_blank" rel="noopener noreferrer">ブラウザーで開く</a><button id="askt">文をコピー</button></div></div><p id="asks" role="status">場面と解説も、いっしょに渡します。Claudeが開いたら、送信を押してください。</p></div>
-<script>var GAME=(()=>{try{return localStorage.getItem('dojo-game')==='nlh'?'nlh':'plo'}catch(e){return 'plo'}})();</script><script src="hands.js"></script><script src="engine.js"></script><script src="coach.js"></script><script src="nlh.js"></script><script src="scenes.js"></script><script src="pro.js"></script><script src="solver.js"></script><script src="review.js"></script><script src="lab.js"></script><script src="which.js"></script><script src="sync.js"></script><script src="sound.js"></script><script src="faces.js"></script><script src="online.js"></script>
+<div id="ask" role="dialog" aria-label="質問する" hidden><div class="hd"><h2>質問する</h2><button id="askx" aria-label="閉じる">×</button></div><p id="askh">分からない行を押すと、下に入ります。自分で書いても大丈夫です。</p><div id="askl" role="log" aria-label="AIとの会話" hidden></div><textarea id="askq" maxlength="140" aria-label="聞きたいこと" placeholder="例：最強のストレートって何？"></textarea><div class="chips" id="askc"></div><div class="go"><button class="main" id="aska" hidden>AIに聞く</button><a class="main" id="askg" rel="noopener">Claudeで聞く</a><div class="sub"><a id="askw" target="_blank" rel="noopener noreferrer">ブラウザーで開く</a><button id="askt">文をコピー</button></div></div><p id="asks" role="status">場面と解説も、いっしょに渡します。Claudeが開いたら、送信を押してください。</p></div>
+<script>var GAME=(()=>{try{return localStorage.getItem('dojo-game')==='nlh'?'nlh':'plo'}catch(e){return 'plo'}})();</script><script src="hands.js"></script><script src="engine.js"></script><script src="coach.js"></script><script src="nlh.js"></script><script src="scenes.js"></script><script src="pro.js"></script><script src="solver.js"></script><script src="review.js"></script><script src="lab.js"></script><script src="which.js"></script><script src="ai.js"></script><script src="sync.js"></script><script src="sound.js"></script><script src="faces.js"></script><script src="online.js"></script>
 <script>{
 const X=PLO,HE=X.HE,N2=HE?NLH:null,K=COACH,D=DRILL,$=i=>document.getElementById(i),pr=X.parse,pct=K.pct,R=n=>Math.random()*n|0,pickOf=a=>a[R(a.length)];
 const SN=['スペード','ハート','ダイヤ','クラブ'],ST=K.ST;
@@ -509,7 +511,7 @@ function plain(el){ // 画面の一部を、カードも文字にした文にす
     const b=/^(P|LI|DIV|UL|OL|H\d|TR|DT|DD)$/.test(c.tagName);if(b||c.tagName==='BR')o+='\n';else if(/^(SPAN|B|TD|TH|SMALL|EM)$/.test(c.tagName)&&/\S$/.test(o)&&c.matches('.lay>span,.fl *,td,th,small,em'))o+=' ';go(c);if(b)o+='\n'}};
   go(el);return o.replace(/\uFE0E/g,'').replace(/ *\n[\s\n]*/g,'\n').replace(/ {2,}/g,' ').trim()}
 const html=s=>{const e=document.createElement('div');e.innerHTML=s;return plain(e).replace(/\n/g,' ')},cards=a=>a.map(c=>X.SUIT[c&3]+X.RANK[c>>2]).join(' ');
-let AK=null;
+let AK=null,AS=null,AION=false;const AG={d:null,el:null,log:[]}; // AK=開いている会話 AS=最後に開いた場面の会話 AG=場面なしの会話
 function askData(k,b){ // [場面, 解説]。大事な順に並べる（長い時は後ろから切る）
   if(k==='quiz'){const c=Q.cur,e=document.createElement('div');e.innerHTML=c.v;e.querySelectorAll('details:not(.rd)').forEach(x=>x.remove());const L=[...e.querySelectorAll('.lay')].map(x=>{x.remove();return plain(x).replace(/\n/g,' ')});e.querySelectorAll('.rd').length&&e.querySelectorAll('.pt,.pnn').forEach(x=>x.remove());
     return[[...L,`正解は「${html(c.ch[c.a])}」${Q.done===c.a?'':`、私の答えは「${html(c.ch[Q.done])}」`}`,`問題：${c.q}`,plain(e)].filter(Boolean).join('\n'),plain(b.closest('.ex')).replace(/^.*\n/,'')]}
@@ -517,24 +519,35 @@ function askData(k,b){ // [場面, 解説]。大事な順に並べる（長い�
   const g=S.g,d=S.dec[k],bd=g.board.slice(0,[0,3,4,5][d.st]);let n=-1;const at=d.at??g.log.findIndex(e=>!e.i&&++n===+k),l=g.log.slice(0,at<0?g.log.length:at+1);
   return[[bd.length?'場 '+cards(bd):'場はまだ開いていない（'+F4+'）','手札 '+cards(g.P[0].hole),`私は「${d.a}」${d.better||d.best?`、おすすめは「${d.better||d.best}」`:''}`,`席は${X.pos(g,0)}（${g.P.length}人）`,'流れ：'+l.map(e=>X.pos(g,e.i)+' '+e.t).join('、')].join('\n'),plain(b.closest('.j'))]}
 function askText(max){ // max=URLにした時の長さ
-  const q=$('askq').value.trim()||'この解説を、もっとやさしく説明してください。',P=[(HE?'ノーリミットホールデム':'オマハ（PLO）')+'の初心者です。中学生でも分かる言葉で、カードの例つきで短く教えてください。','【質問】'+q,'【場面】'+AK.d[0],'【アプリの解説】'+AK.d[1]];
+  const q=$('askq').value.trim()||(AK.d?'この解説を、もっとやさしく説明してください。':'ポーカーについて教えてください。'),P=[(HE?'ノーリミットホールデム':'オマハ（PLO）')+'の初心者です。中学生でも分かる言葉で、カードの例つきで短く教えてください。','【質問】'+q,...(AK.d?['【場面】'+AK.d[0],'【アプリの解説】'+AK.d[1]]:[])];
   let o='';for(const p of P){const a=[...(o?'\n':'')+p];while(a.length&&encodeURIComponent(o+a.join('')).length>max)a.splice(-Math.max(1,a.length>>4));if(a.length<9)break;o+=a.join('')}return o}
 // パソコンは Claude のアプリを開く。アプリに渡せるのは短い文だけ（Windowsの決まりで約2000文字）なので、長い方はコピーで補う
 const PHONE=/Android|iPhone|iPad/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform);
 function askLinks(){const w='https://claude.ai/new?q='+encodeURIComponent(askText(7000)),g=$('askg');$('askw').href=w;$('askw').hidden=PHONE;if(PHONE){g.href=w;g.target='_blank'}else g.href='claude://claude.ai/new?q='+encodeURIComponent(askText(1900))}
 async function askCopy(){const t=askText(60000);try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}}
-function askPut(t){$('askq').value=t.slice(0,140);askLinks()}
+function askPut(t){$('askq').value=t.slice(0,AION?300:140);askLinks()}
 const askLine=t=>`「${t.length>90?t.slice(0,89)+'…':t}」の意味が分かりません。`;
 function askOpen(b){
-  const sel=String(getSelection()).trim().replace(/\s+/g,' '),k=b.dataset.ask;AK={d:askData(k,b),el:b.closest(k==='quiz'?'.ex':k==='lab'?'.res':'.j')};
+  const sel=String(getSelection()).trim().replace(/\s+/g,' '),k=b.dataset.ask;const d=askData(k,b),same=AS&&AS.d&&AS.d[0]===d[0];AS=same?AS:{d,log:[]};AK=AS;AK.el=b.closest(k==='quiz'?'.ex':k==='lab'?'.res':'.j');
   $('askc').innerHTML=['もっとやさしく','なぜこの手が良い？','ほかの手だとどうなる？'].map(x=>`<button>${x}</button>`).join('');
   $('askc').querySelectorAll('button').forEach((x,i)=>x.onclick=()=>askPut(['この解説を、もっとやさしく説明してください。','なぜおすすめの手（正解）が良いのか、順番に教えてください。','ほかの手を選ぶと、どうなりますか？'][i]));
-  $('asks').textContent='場面と解説も、いっしょに渡します。Claudeが開いたら、送信を押してください。';askPut(sel.length>1&&AK.el.contains(getSelection().anchorNode)?askLine(sel):'');
-  $('ask').hidden=false;document.body.classList.add('asking','askpad');if(!PHONE)$('askq').focus({preventScroll:true})}
+  askNote();askPut(sel.length>1&&AK.el.contains(getSelection().anchorNode)?askLine(sel):'');
+  askShow()}
+function askShow(){askLog();$('ask').classList.toggle('free',!AK.el);$('askh').hidden=!AK.el;$('ask').hidden=false;document.body.classList.toggle('asking',!!AK.el);document.body.classList.add('askpad');if(!PHONE)$('askq').focus({preventScroll:true})}
 function askClose(){if(!AK)return;AK=null;$('ask').hidden=true;document.body.classList.remove('asking','askpad');document.querySelectorAll('.askon').forEach(e=>e.classList.remove('askon'))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ask]');if(b)return askOpen(b);
-  if(!AK||e.target.closest('#ask,button,a,summary'))return;const l=e.target.closest('li,p');if(!l||!AK.el.contains(l)||String(getSelection()).trim())return;
+  if(!AK?.el||e.target.closest('#ask,button,a,summary'))return;const l=e.target.closest('li,p');if(!l||!AK.el.contains(l)||String(getSelection()).trim())return;
   document.querySelectorAll('.askon').forEach(x=>x.classList.remove('askon'));l.classList.add('askon');askPut(askLine(plain(l).replace(/\n/g,' ')))});
+// AIとの会話。場面ごとに別の会話にする。打つ前の場面は渡さない（おすすめは打った後だけ、の決まり）
+function askNote(){$('asks').textContent=AION?(AK.el?'場面と解説も、いっしょに渡しています。':'遊んでいる場面は渡していません。場面のことは、打った後の解説の「質問する」から聞けます。')+'AIはまちがえることがあります。名前などの個人の情報は書かないでください。':'場面と解説も、いっしょに渡します。Claudeが開いたら、送信を押してください。'}
+function askLog(){const L=$('askl');L.hidden=!AION||!AK.log.length;L.innerHTML='';for(const x of AK.log){for(const[k,t]of[['q',x.q],['a'+(x.err?' er':x.a?'':' wt'),x.a||x.err||'考えています…']]){const e=document.createElement('div');e.className=k;e.textContent=t;L.append(e)}}
+  const q=L.querySelectorAll('.q');if(q.length)L.scrollTop=q[q.length-1].offsetTop-L.offsetTop;$('aska').disabled=AK.log.some(x=>!x.a&&!x.err)}
+async function askSend(){const q=$('askq').value.trim(),t=AK;if(!t||$('aska').disabled)return;if(!q){$('askq').focus();return}
+  const x={q},hist=t.log.filter(y=>y.a).slice(-3).map(y=>({q:y.q,a:y.a}));t.log.push(x);askPut('');askLog();
+  const r=await ASKAI.ask({q,scene:t.d?.[0],expl:t.d?.[1],hist,words:WORDS});x.a=r.a;x.err=r.err;if(AK===t)askLog()}
+function askFree(){if(AK&&!AK.el)return askClose();askClose();AK=AG;$('askc').innerHTML=['ナッツって何？','SPRって何？','どんな手札なら参加する？'].map(x=>'<button>'+x+'</button>').join('');$('askc').querySelectorAll('button').forEach(b=>b.onclick=()=>{askPut(b.textContent);askSend()});askNote();askPut('');askShow()}
+$('aska').onclick=askSend;$('askn').onclick=askFree;$('askq').addEventListener('keydown',e=>{if(AION&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!PHONE){e.preventDefault();askSend()}});
+ASKAI.ready().then(ok=>{if(!ok)return;AION=true;$('ask').classList.add('aion');$('aska').hidden=$('askn').hidden=false;$('askg').classList.remove('main');$('askq').maxLength=300;if(AK){askNote();askLog()}});
 $('askx').onclick=askClose;$('askq').oninput=askLinks;$('ask').addEventListener('keydown',e=>{if(e.key==='Escape')askClose()});
 $('askg').onclick=()=>{askCopy().then(ok=>{$('asks').textContent=ok?'Claudeを開いています。文もコピーしたので、開かない時や文が空の時は、Claudeに貼り付けてください。':'Claudeを開いています。開かない時は「ブラウザーで開く」を押してください。'})};
 $('askw').onclick=()=>{askCopy()};$('askt').onclick=async()=>{$('asks').textContent=await askCopy()?'コピーしました。Claudeに貼り付けて送信してください。':'コピーできませんでした。「Claudeで聞く」を使ってください。'};
