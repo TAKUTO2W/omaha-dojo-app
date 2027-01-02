@@ -174,6 +174,11 @@ ul{margin:0;padding-left:1.2em}
 .pnn{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:0;list-style:none}.pnn li{background:#0004;border-radius:8px;padding:3px 10px;font-size:14px;font-weight:700;line-height:1.5}#card .rd{margin:0 0 6px;font-size:15px}
 @media(max-width:420px){.pt{padding:14px 6px 12px;border-width:7px;border-radius:60px/60px}.pn{min-width:62px}.pn .do{font-size:13px;padding:2px 6px}.pt.ptx .pn .hd2{padding:2px 6px}}
 
+/* 参加する手の一覧 */
+.wr{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,92px);gap:4px 8px;align-items:center;border-top:1px solid var(--line);padding:9px 0;max-width:860px}.wr>div>.cs{margin-right:10px}.wr b{font-size:16px}.wr p{margin:2px 0 0;font-size:14px;line-height:1.5}.wh{border:0;padding-bottom:4px;margin-top:14px;font-size:13px;font-weight:700;color:var(--mute)}.wh>span+span{text-align:center;line-height:1.3}.wh b{display:block;font-size:14px;color:var(--ink)}
+.wp{display:grid;place-content:center;justify-items:center;min-height:44px;border-radius:8px;line-height:1.2;text-align:center;padding:3px 2px}.wr .wp b{font-size:15px}.wp small{font-size:12px;font-weight:700}.w2,.w11{background:#08713a;color:#fff}.w1,.w12{background:#ffd23c;color:#22090f}.w13{background:#f3a25c;color:#22090f}.w0{background:#e4e4e8;color:#4a4a52}
+.wg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px 24px;max-width:860px}.wg b{display:block}.wg .cs .cs{margin:0 0 4px}.wg p{margin:0;font-size:14px}.whg .w11{color:#fff}.whg .w12,.whg .w13{color:#22090f}.whg .w0{color:#4a4a52}#whs{font-size:17px;margin:12px 0 4px}.wb{display:grid;place-items:center;min-height:48px;padding:0 16px;border:2px solid var(--ink);border-radius:10px;font-weight:700;text-decoration:none;color:inherit}.wb.main{color:#22090f;border-color:var(--yel)}#which .row{margin-top:16px}#which{background:var(--bg)}#which .wh{position:sticky;top:0;z-index:2;background:var(--bg);padding-top:8px}#coach .wl{color:inherit;font-weight:700}
+@media(max-width:600px){.wr{grid-template-columns:repeat(3,minmax(0,1fr))}.wr>div,.wh>span:first-child{grid-column:1/-1}.wr .wp{min-height:38px}}
 /* 待ちの表 */
 .wtb{margin:12px 0}.wtb h3{font-family:inherit;font-weight:900;font-size:16px;margin:0 0 4px}.wtb table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45}.wtb th,.wtb td{border-top:1px solid var(--line);padding:7px 8px 7px 0;text-align:left;vertical-align:top}.wtb thead th{border:0;font-size:12px;color:var(--mute);padding-bottom:2px}.wtb tbody th{font-size:17px;font-weight:900;min-width:4.2em}.wtb tbody th small{display:block;font-size:12px;font-weight:700;color:var(--mute)}.wtb td b{white-space:nowrap}.wtb p{font-size:14px!important;margin:6px 0 0!important}
 /* 質問の窓。画面の下に重ねて出すので、ほかの物は動かない */
@@ -278,7 +283,7 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14p
 </section>
 </main>
 <div id="ask" role="dialog" aria-label="質問する" hidden><div class="hd"><h2>質問する</h2><button id="askx" aria-label="閉じる">×</button></div><p>分からない行を押すと、下に入ります。自分で書いても大丈夫です。</p><textarea id="askq" maxlength="140" aria-label="聞きたいこと" placeholder="例：最強のストレートって何？"></textarea><div class="chips" id="askc"></div><div class="go"><a class="main" id="askg" rel="noopener">Claudeで聞く</a><div class="sub"><a id="askw" target="_blank" rel="noopener noreferrer">ブラウザーで開く</a><button id="askt">文をコピー</button></div></div><p id="asks" role="status">場面と解説も、いっしょに渡します。Claudeが開いたら、送信を押してください。</p></div>
-<script>var GAME=(()=>{try{return localStorage.getItem('dojo-game')==='nlh'?'nlh':'plo'}catch(e){return 'plo'}})();</script><script src="hands.js"></script><script src="engine.js"></script><script src="coach.js"></script><script src="nlh.js"></script><script src="scenes.js"></script><script src="pro.js"></script><script src="solver.js"></script><script src="review.js"></script><script src="lab.js"></script><script src="sync.js"></script><script src="sound.js"></script><script src="faces.js"></script><script src="online.js"></script>
+<script>var GAME=(()=>{try{return localStorage.getItem('dojo-game')==='nlh'?'nlh':'plo'}catch(e){return 'plo'}})();</script><script src="hands.js"></script><script src="engine.js"></script><script src="coach.js"></script><script src="nlh.js"></script><script src="scenes.js"></script><script src="pro.js"></script><script src="solver.js"></script><script src="review.js"></script><script src="lab.js"></script><script src="which.js"></script><script src="sync.js"></script><script src="sound.js"></script><script src="faces.js"></script><script src="online.js"></script>
 <script>{
 const X=PLO,HE=X.HE,N2=HE?NLH:null,K=COACH,D=DRILL,$=i=>document.getElementById(i),pr=X.parse,pct=K.pct,R=n=>Math.random()*n|0,pickOf=a=>a[R(a.length)];
 const SN=['スペード','ハート','ダイヤ','クラブ'],ST=K.ST;
@@ -464,12 +469,12 @@ const secs=a=>a.map(s=>'<h4>'+s.h+'</h4>'+(s.six?'<div class="sx6">'+s.six.map(o
 const more=d=>'<div class="lsn">'+secs(d.more.see)+outTable(d.more.tb)+'<h4>どの手が良いか</h4><div class="opz">'+d.more.opts.map(o=>'<div class="'+(o.m==='◎'?'b':'')+'"><b class="m">'+o.m+'</b><div><b>'+o.t+'</b>'+(o.ty===d.ty?'<em>あなた</em>':'')+'<br>'+o.w+'</div></div>').join('')+'</div>'+(d.more.pro?secs([d.more.pro]):'')+secs([d.more.rule])+'</div>';
 const VN=['見直し','まずまず','良い'];
 const card=(d,over)=>'<div class="j"><h3><span class="v v'+d.v+'">'+VN[d.v]+'</span>'+ST[d.st]+'：'+d.a+'<button class="askb" data-ask="'+S.dec.indexOf(d)+'">？ 質問する</button></h3>'+(d.better||d.best?'<p class="tip'+(d.same?' same':'')+'">おすすめ：<b>'+(d.better||d.best)+'</b>'+(d.same?' <em>◎ ぴったり一致！</em>':d.better?'':'（今の手でも十分）')+'</p>':'')+d.w.map(x=>'<p>'+x+'</p>').join('')+(d.more?over?'<details><summary>くわしい解説</summary>'+more(d)+'</details>':more(d):'')+(over?'<p><b>答え合わせ</b>　この時の相手'+d.n+'人の本当の手札で計算すると、勝率は<b>'+pct(d.real)+'</b>でした。</p>':'')+'</div>';
-const LIM='<p class="note">判定はこのアプリの計算による目安です。相手の手札は見ずに、打った時点で分かることだけで決めています。</p>';
+const WL='<p><a class="wl" href="#which">参加する手・降りる手の一覧を見る</a></p>',LIM='<p class="note">判定はこのアプリの計算による目安です。相手の手札は見ずに、打った時点で分かることだけで決めています。</p>';
 function flow(){const g=S.g;return g.log.length?'<details><summary>この手の流れ</summary>'+ST.map((s,k)=>{const l=g.log.filter(x=>x.st===k);return l.length?'<p><b>'+s+'</b>　'+l.map(x=>X.pos(g,x.i)+' '+g.P[x.i].name+'「'+x.t+'」').join('、')+'</p>':''}).join('')+'</details>':''}
 function coach(bst){
   const g=S.g,C=$('coach'),me=g.P[0],r=g.result,D=S.dec,lastD=D[D.length-1];let h='';
   if(tipOn&&hint){const l=K.lesson(g,hint);C.innerHTML='<h2>ヒント</h2><p>答えは打った後に出ます。まず次の順に考えてみましょう。</p><ol class="ask">'+l.ask.map(x=>'<li>'+x+'</li>').join('')+'</ol><div class="lsn">'+secs(l.see)+'</div><p class="bk"><button id="hbk" class="main">選ぶ所に戻る</button></p>'+flow();$('hbk').onclick=()=>go2('table');return}
-  if(lastD&&(S.wait||O&&!r&&!hint)){C.innerHTML=card(lastD)+LIM+flow()+(S.wait?'<p class="bk"><button id="nx2" class="main">卓に戻って続ける</button></p>':'');if($('nx2'))$('nx2').onclick=()=>{next();go2('table')};return}
+  if(lastD&&(S.wait||O&&!r&&!hint)){C.innerHTML=card(lastD)+(lastD.st?'':WL)+LIM+flow()+(S.wait?'<p class="bk"><button id="nx2" class="main">卓に戻って続ける</button></p>':'');if($('nx2'))$('nx2').onclick=()=>{next();go2('table')};return}
   if(r){
     const all=g.P.map((_,i)=>i).sort((a,b)=>r.hands[a]?r.hands[b].s-r.hands[a].s:r.won[b]-r.won[a]||a-b),w=r.won.findIndex(x=>x>0),t=all[0];
     h='<h2>'+(r.gain[0]>0?'勝ちました':!me.folded&&r.won[0]?'分け合いました':me.folded?'この手の結果':r.gain[0]<0?'負けました':'引き分けです')+'</h2>';
@@ -488,7 +493,7 @@ function coach(bst){
     else{h+='<p>'+K.warn(b,bst.s,X.beaten(me.hole,b))+'</p>';if(b.length<5){const o=X.bigOuts(me.hole,b).length;if(o)h+='<p>次の1枚でストレート以上に伸びるカード：<b>'+o+'枚</b>（約'+pct(o/(52-X.HN-b.length))+'）</p>'}}
     if(hint){const x=hint,L=x.L,bar=(a,m)=>'<div class="bar"><i style="width:'+a*100+'%"></i><u style="left:'+Math.min(99,m*100)+'%"></u></div>'; // 打つ前は材料の数字だけ。おすすめは打った後の card で出す
       if(x.pre){const free=!L.call,lim=free?x.r.up:x.r.enter;
-        h+='<div class="cap"><span>強さ 100手中 '+K.rank(x.t,lim)+'番目</span><span>'+(free?'上げてよい':'参加してよい')+'のは '+K.nth(lim)+'番目まで</span></div>'+bar(1-x.t,1-lim)+'<p class="note">1番がいちばん強い手札です。赤い棒が黒い線を超えていれば、目安に入っています。目安は'+X.pos(g,0)+'の席と、ここまでの賭け方で変わります。</p>';}
+        h+='<div class="cap"><span>強さ 100手中 '+K.rank(x.t,lim)+'番目</span><span>'+(free?'上げてよい':'参加してよい')+'のは '+K.nth(lim)+'番目まで</span></div>'+bar(1-x.t,1-lim)+'<p class="note">1番がいちばん強い手札です。赤い棒が黒い線を超えていれば、目安に入っています。目安は'+X.pos(g,0)+'の席と、ここまでの賭け方で変わります。</p>'+WL;}
       else{h+='<div class="cap"><span>勝率 約'+pct(x.e)+'</span><span>'+(L.call?'必要な勝率 '+pct(x.need):'平均 '+pct(x.fair))+'</span></div>'+bar(x.e,L.call?x.need:x.fair)+'<p class="note">相手'+x.opp+'人の手札を仮に置いた見積もり。賭けられた分だけ強めに見ています。</p>';}
       if(L.canRaise&&HE)h+='<details><summary>賭ける額の目安</summary><p>'+(b.length?(L=>g.cur?'上げるなら、相手の額の3倍くらい。ポットと同じ額まで上げると '+L.hi+' です。':'ポットの半分は '+L.half+'、ポットと同じ額は '+L.hi+' です。')(X.legal(g)):'上げる時のふつうの額は '+L.std+' です。')+'持っている '+(me.stack+me.bet)+' を全部賭けることもできます。</p></details>';
       if(L.canRaise&&!HE)h+='<details><summary>上限 '+L.potTo+' の計算</summary><p>今の賭け額 '+g.cur+' ＋（ポット '+L.pot+' ＋ コール '+(g.cur-me.bet)+'）＝ <b>'+L.potTo+'</b>'+(L.max<L.potTo?'。持ち分が足りないので実際は '+L.max+' まで。':'')+'</p></details>'}
@@ -829,7 +834,7 @@ function games(){
   if(!HE)return;document.title=$('ttl').textContent='ホールデム道場';document.body.classList.add('he');
   $('lead').innerHTML='手札2枚と場の5枚、<b>7枚から好きな5枚</b>。賭ける額に<b>上限なし</b>。';$('v-learn').innerHTML=N2.LEARN}
 function boot(d){
-  games();
+  games();WHICH.mount($('v-learn'),$,cs);
   history.scrollRestoration='manual';
   let o=d&&d.g?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(o&&typeof o==='object')S={...S,...o};if(!GAP[S.n]||S.n===4&&!S.n6)S.n=6;S.n6=1; /* 前の初期値の4人は、1回だけ6人に変える */if(!(S.cat==='mix'||CATS[S.cat])||o&&!o.d)S.cat='scene';S.d=S.d||{};S.rec=S.rec||[];
